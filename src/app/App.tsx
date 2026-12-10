@@ -9,6 +9,34 @@ import { Records } from "../features/records/Records";
 const Presentation = lazy(
   () => import("../features/presentation/Presentation"),
 );
+const phaseTwo = {
+  "/agentes": lazy(() =>
+    import("../features/agents/Agents").then((module) => ({
+      default: module.Agents,
+    })),
+  ),
+  "/npcs": lazy(() =>
+    import("../features/npcs/Npcs").then((module) => ({
+      default: module.Npcs,
+    })),
+  ),
+  "/bestiario": lazy(() =>
+    import("../features/bestiary/Bestiary").then((module) => ({
+      default: module.Bestiary,
+    })),
+  ),
+  "/inventario": lazy(() =>
+    import("../features/inventory/Inventory").then((module) => ({
+      default: module.Inventory,
+    })),
+  ),
+  "/dados": lazy(() =>
+    import("../features/dice/DicePage").then((module) => ({
+      default: module.DicePage,
+    })),
+  ),
+} as const;
+
 export function App() {
   return (
     <Routes>
@@ -27,13 +55,30 @@ export function App() {
           .filter(
             (module) => module.path !== "/" && module.path !== "/campanhas",
           )
-          .map((module) => (
-            <Route
-              key={module.path}
-              path={module.path}
-              element={<Records key={module.path} module={module} />}
-            />
-          ))}
+          .map((module) => {
+            const Screen = phaseTwo[module.path as keyof typeof phaseTwo];
+            return (
+              <Route
+                path={module.path}
+                key={module.path}
+                element={
+                  Screen ? (
+                    <Suspense
+                      fallback={
+                        <p className="empty" role="status">
+                          Carregando módulo...
+                        </p>
+                      }
+                    >
+                      <Screen />
+                    </Suspense>
+                  ) : (
+                    <Records key={module.path} module={module} />
+                  )
+                }
+              />
+            );
+          })}
         <Route
           path="*"
           element={<p className="empty">Página não encontrada.</p>}

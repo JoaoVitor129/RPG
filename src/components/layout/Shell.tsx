@@ -104,6 +104,10 @@ export function Shell() {
     })) ?? []),
     ...(campaign?.npcs.map((item) => ({ label: item.name, path: "/npcs" })) ??
       []),
+    ...(campaign?.items.map((item) => ({
+      label: item.name,
+      path: "/inventario",
+    })) ?? []),
     ...(campaign?.creatures.map((item) => ({
       label: item.name,
       path: "/bestiario",

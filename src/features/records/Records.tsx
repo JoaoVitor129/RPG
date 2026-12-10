@@ -6,7 +6,6 @@ import {
   EyeOff,
   MapPin,
   MonitorUp,
-  Pencil,
   Printer,
 } from "lucide-react";
 import type { Module } from "../../components/layout/modules";
@@ -17,7 +16,6 @@ import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { evidenceSlide, publish } from "../presentation/channel";
 import { downloadCampaign } from "../campaigns/Campaigns";
 import { NoteForm } from "../dashboard/Dashboard";
-import { DiceForm } from "./DiceForm";
 
 export function Records({ module }: { module: Module }) {
   const campaign = useCampaign();
@@ -41,10 +39,6 @@ export function Records({ module }: { module: Module }) {
         </div>
       ) : campaign ? (
         <RecordsBody key={campaign.id} path={module.path} campaign={campaign} />
-      ) : module.path === "/dados" ? (
-        <div className="panel panel-section">
-          <DiceForm />
-        </div>
       ) : (
         <div className="empty panel">
           Selecione uma campanha ativa.
@@ -59,7 +53,6 @@ export function Records({ module }: { module: Module }) {
 
 function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
   const { update, feedback } = useWorkspace();
-  const [agentEdit, setAgentEdit] = useState<Campaign["agents"][number]>();
   const [location, setLocation] = useState<Campaign["locations"][number]>();
   const [expanded, setExpanded] = useState<Campaign["evidence"][number]>();
   const [noteQuery, setNoteQuery] = useState("");
@@ -99,130 +92,6 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
         </div>
       ) : (
         <p className="empty">Nenhuma sessão cadastrada.</p>
-      );
-    case "/agentes":
-      return (
-        <div className="panel panel-section">
-          {campaign.agents.length ? (
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Agente</th>
-                    <th>NEX</th>
-                    <th>PV</th>
-                    <th>PE</th>
-                    <th>SAN</th>
-                    <th aria-label="Ações" />
-                  </tr>
-                </thead>
-                <tbody>
-                  {campaign.agents.map((agent) => (
-                    <tr key={agent.id}>
-                      <th scope="row">{agent.name}</th>
-                      <td>{agent.nex}%</td>
-                      {[agent.hp, agent.effort, agent.sanity].map(
-                        (r, index) => (
-                          <td key={index}>
-                            {r ? (
-                              <>
-                                <span>
-                                  {r.current}/{r.max}
-                                </span>
-                                <progress
-                                  max={r.max || 1}
-                                  value={r.current}
-                                  aria-label={["PV", "PE", "SAN"][index]}
-                                />
-                              </>
-                            ) : (
-                              "—"
-                            )}
-                          </td>
-                        ),
-                      )}
-                      <td>
-                        <Button
-                          size="icon"
-                          aria-label={"Editar " + agent.name}
-                          onClick={() => setAgentEdit(agent)}
-                        >
-                          <Pencil size={15} />
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p>Nenhum agente cadastrado.</p>
-          )}
-          {agentEdit && (
-            <AgentEditor
-              agent={agentEdit}
-              save={(agent) =>
-                update(
-                  campaign.id,
-                  (current) => ({
-                    agents: current.agents.map((item) =>
-                      item.id === agent.id ? agent : item,
-                    ),
-                  }),
-                  "Agente atualizado.",
-                )
-              }
-              close={() => setAgentEdit(undefined)}
-            />
-          )}
-        </div>
-      );
-    case "/npcs":
-      return campaign.npcs.length ? (
-        <div className="record-grid">
-          {campaign.npcs.map((npc) => (
-            <article className="panel panel-section" key={npc.id}>
-              <span className="eyebrow">
-                {npc.role}
-                {npc.age !== null && " · " + npc.age + " anos"}
-              </span>
-              {heading(npc.name)}
-              <details>
-                <summary>Informações do mestre</summary>
-                <p>{npc.secret}</p>
-              </details>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="empty">Nenhum NPC cadastrado.</p>
-      );
-    case "/bestiario":
-      return campaign.creatures.length ? (
-        <div className="record-grid">
-          {campaign.creatures.map((creature) => (
-            <article className="panel panel-section" key={creature.id}>
-              <span className="eyebrow">
-                Homebrew {creature.elements.join(" · ")}
-              </span>
-              {heading(creature.name)}
-              <p>{creature.description}</p>
-              {creature.vd !== null && (
-                <p className="clue-stats">
-                  <span>VD {creature.vd}</span>
-                  <span>PV {creature.hp}</span>
-                  <span>Defesa {creature.defense}</span>
-                </p>
-              )}
-              <details>
-                <summary>Ficha de referência</summary>
-                <p>{creature.details}</p>
-              </details>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="empty">Nenhuma criatura cadastrada.</p>
       );
     case "/mapas":
       return campaign.locations.length ? (
@@ -371,33 +240,6 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
           )}
         </>
       );
-    case "/dados":
-      return (
-        <div className="dashboard-grid">
-          <section className="panel panel-section">
-            <header className="section-head">
-              {heading("Rolagem rápida")}
-            </header>
-            <DiceForm campaign={campaign} />
-          </section>
-          <section className="panel panel-section">
-            <header className="section-head">
-              {heading("Atividade da campanha")}
-            </header>
-            <ul className="record-list">
-              {campaign.activity.slice(0, 20).map((item, index) => (
-                <li key={index}>
-                  {item.body}
-                  <small>{new Date(item.at).toLocaleString("pt-BR")}</small>
-                </li>
-              ))}
-            </ul>
-            {!campaign.activity.length && (
-              <p className="muted">Nenhuma atividade registrada.</p>
-            )}
-          </section>
-        </div>
-      );
     case "/anotacoes":
       return (
         <div className="dashboard-grid">
@@ -465,111 +307,4 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
     default:
       return null;
   }
-}
-
-function AgentEditor({
-  agent,
-  save,
-  close,
-}: {
-  agent: Campaign["agents"][number];
-  save: (agent: Campaign["agents"][number]) => Promise<void>;
-  close: () => void;
-}) {
-  const [issue, setIssue] = useState("");
-  const [busy, setBusy] = useState(false);
-  return (
-    <Dialog title={"Editar " + agent.name} close={close}>
-      <form
-        className="stack"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const fields = new FormData(event.currentTarget);
-          const name = String(fields.get("name")).trim();
-          const resource = (key: string) => {
-            const max = String(fields.get(key + "-max") ?? "");
-            const current = String(fields.get(key + "-current") ?? "");
-            if (!max && !current) return null;
-            if (!max || !current || Number(current) > Number(max))
-              throw new Error(
-                "Preencha atual e máximo. O valor atual deve respeitar o máximo.",
-              );
-            return { current: Number(current), max: Number(max) };
-          };
-          try {
-            if (!name) throw new Error("Informe o nome do agente.");
-            const next = {
-              ...agent,
-              name,
-              nex: Number(fields.get("nex")),
-              hp: resource("hp"),
-              effort: resource("effort"),
-              sanity: resource("sanity"),
-            };
-            setBusy(true);
-            setIssue("");
-            void save(next)
-              .then(close)
-              .catch(() => setIssue("Não foi possível salvar o agente."))
-              .finally(() => setBusy(false));
-          } catch (error) {
-            setIssue((error as Error).message);
-          }
-        }}
-      >
-        <label>
-          Nome
-          <input
-            name="name"
-            maxLength={120}
-            required
-            defaultValue={agent.name}
-            autoFocus
-          />
-        </label>
-        <label>
-          NEX (%)
-          <input
-            name="nex"
-            type="number"
-            min={0}
-            max={100}
-            required
-            defaultValue={agent.nex}
-          />
-        </label>
-        {(["hp", "effort", "sanity"] as const).map((key, index) => (
-          <fieldset className="form-grid" key={key}>
-            <legend>{["PV", "PE", "SAN"][index]}</legend>
-            <label>
-              Atual
-              <input
-                type="number"
-                min={0}
-                name={key + "-current"}
-                defaultValue={agent[key]?.current}
-              />
-            </label>
-            <label>
-              Máximo
-              <input
-                type="number"
-                min={0}
-                name={key + "-max"}
-                defaultValue={agent[key]?.max}
-              />
-            </label>
-          </fieldset>
-        ))}
-        {issue && (
-          <p className="field-error" role="alert">
-            {issue}
-          </p>
-        )}
-        <Button type="submit" variant="primary" disabled={busy}>
-          Salvar agente
-        </Button>
-      </form>
-    </Dialog>
-  );
 }

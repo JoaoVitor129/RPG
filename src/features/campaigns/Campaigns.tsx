@@ -18,6 +18,7 @@ import {
   serializeCampaign,
   type Campaign,
 } from "../../domain/campaign";
+import { upgradeLegacyCampaign } from "../../infrastructure/migrations";
 import { copyCampaign, newCampaign } from "../../infrastructure/database";
 import { safe, useWorkspace } from "../../stores/workspace";
 import { coverUrl, portableCover, readCover } from "./cover";
@@ -84,13 +85,14 @@ export function Campaigns() {
           if (!file) return;
           setImportError("");
           try {
-            if (file.size > 32_000_000)
-              throw new Error("O arquivo excede 32 MB.");
-            const original = parseCampaign(await file.text());
+            const original = parseCampaign(
+              await file.text(),
+              upgradeLegacyCampaign,
+            );
             await save({ ...copyCampaign(original), status: original.status });
           } catch {
             setImportError(
-              "Não foi possível importar. Selecione um arquivo .ordo.json válido de até 32 MB.",
+              "Não foi possível importar. Selecione um arquivo .ordo.json válido.",
             );
           }
         }}

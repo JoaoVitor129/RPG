@@ -1,6 +1,6 @@
 # Ordo — Central do Mestre
 
-Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.1 entrega a Fase 1 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
+Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.2 entrega a Fase 2 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
 
 ## Executar
 
@@ -19,11 +19,17 @@ Abra a URL Local informada pelo Vite. A aplicação usa IndexedDB no perfil do n
 - Altere suspeita e manifestação no dashboard. Avance o período ou o dia dentro do ciclo.
 - Use `Ctrl+K` para buscar registros, `Ctrl+Shift+D` para abrir os dados, `Ctrl+Shift+E` para a tabela de terror no dashboard e `Ctrl+Shift+M` para abrir o mapa.
 - Em Evidências, revele uma ficha e use **Exibir**. O botão **Apresentar** abre a projeção em outra janela. Em Configurações, **Tela escura** limpa a projeção.
-- Em Agentes, edite nome, NEX e recursos básicos. Campos vazios indicam valores ainda a definir pela mesa.
+- Em **Agentes**, edite a ficha, cadastre perícias, aplique dano e recuperação e role testes. Campos vazios indicam valores a definir pela mesa.
+- Em **NPCs**, relacione os registros a locais, sessões, evidências e outros NPCs. Em **Bestiário**, edite ações, passivas e resistências e configure o que o Enigma de Medo desativa.
+- Em **Inventário**, atribua itens aos agentes, ajuste quantidades e controle o estoque do grupo. Em **Dados**, filtre o histórico por sessão e envie resultados públicos à apresentação.
+
+## Regras configuráveis
+
+O teste de perícia usa o maior d20 entre tantos dados quanto o atributo. Com atributo zero, usa o menor de dois d20. O bônus da perícia é somado ao resultado escolhido. A ficha permite ajustar a expressão e a seleção manualmente para variações da mesa. O sucesso automático em 20 natural pode ser ligado ou desligado. No crítico, o multiplicador é aplicado à quantidade de dados da expressão de dano e o modificador é somado uma vez. Defesa, limites de PE, condições e demais valores dependentes da ficha são preenchidos pelo mestre.
 
 ## Backup de campanha
 
-Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json`. O arquivo contém todos os registros da campanha e incorpora a imagem de capa. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
+Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, histórico e imagens. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups da Fase 1 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
 
 ## Verificar
 
@@ -44,4 +50,4 @@ Quando a publicação for autorizada, coloque o código em um repositório GitHu
 
 ## Escopo e referências
 
-A Fase 1 implementa a fundação, o gerenciamento de campanhas e o dashboard. Os módulos seguintes oferecem registros de referência e alguns controles básicos. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.
+A Fase 2 inclui fichas, NPCs, bestiário, inventário e dados. Iniciativa, turnos e aplicação automática de passivas durante combate pertencem à Fase 3. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.

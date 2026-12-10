@@ -1,36 +1,23 @@
 import { z } from "zod";
 
-const text = z.string();
-const count = z.number().int().nonnegative();
-const resource = z
-  .object({ current: count, max: count })
-  .refine((r) => r.current <= r.max);
-const asset = z
-  .string()
-  .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)
-  .max(8_000_000);
-const name = z.string().trim().min(1).max(120);
-const id = z.string().min(1);
-const agent = z.object({
+import {
+  agentSchema,
+  asset,
+  count,
+  creatureSchema,
   id,
+  itemSchema,
   name,
-  nex: count.max(100),
-  hp: resource.nullable(),
-  effort: resource.nullable(),
-  sanity: resource.nullable(),
-});
+  npcSchema,
+  text,
+} from "./sheets";
+import { rollEntrySchema } from "./dice";
+
 const session = z.object({
   id,
   title: name,
   summary: text,
   objectives: z.array(text),
-});
-const npc = z.object({
-  id,
-  name,
-  role: text,
-  age: count.nullable(),
-  secret: text,
 });
 const evidence = z.object({
   id,
@@ -57,17 +44,6 @@ const location = z.object({
   y: count.max(100),
   hidden: z.boolean(),
 });
-const creature = z.object({
-  id,
-  name,
-  vd: count.nullable(),
-  hp: count.nullable(),
-  defense: count.nullable(),
-  elements: z.array(text),
-  description: text,
-  details: z.string().default(""),
-});
-
 export const campaignSchema = z
   .object({
     id,
@@ -87,10 +63,12 @@ export const campaignSchema = z
     period: count.max(3),
     activeSession: id.nullable(),
     sessions: z.array(session),
-    agents: z.array(agent),
-    npcs: z.array(npc),
+    agents: z.array(agentSchema),
+    npcs: z.array(npcSchema),
     evidence: z.array(evidence),
-    creatures: z.array(creature),
+    creatures: z.array(creatureSchema),
+    items: z.array(itemSchema).default([]),
+    rolls: z.array(rollEntrySchema).default([]),
     locations: z.array(location),
     meters: z.array(meter),
     events: z.array(text),
@@ -109,6 +87,8 @@ export const campaignSchema = z
       "npcs",
       "evidence",
       "creatures",
+      "items",
+      "rolls",
       "locations",
       "meters",
       "notes",
@@ -148,8 +128,8 @@ export type Evidence = Campaign["evidence"][number];
 export const periods = ["Manhã", "Tarde", "Noite", "Madrugada"];
 export const campaignEnvelope = z.object({
   format: z.literal("ordo-campaign"),
-  version: z.literal(1),
-  campaign: campaignSchema,
+  version: z.union([z.literal(1), z.literal(2)]),
+  campaign: z.unknown(),
 });
 export const makeId = () => crypto.randomUUID();
 
@@ -176,6 +156,8 @@ export function blankCampaign(): Campaign {
     npcs: [],
     evidence: [],
     creatures: [],
+    items: [],
+    rolls: [],
     locations: [],
     meters: [],
     events: [],
@@ -212,13 +194,19 @@ export function advanceClock(
   return { day: campaign.day, period: campaign.period + 1 };
 }
 
-export function parseCampaign(file: string): Campaign {
-  return campaignEnvelope.parse(JSON.parse(file)).campaign;
+export function parseCampaign(
+  file: string,
+  upgradeLegacy = (entry: unknown) => campaignSchema.parse(entry),
+): Campaign {
+  const envelope = campaignEnvelope.parse(JSON.parse(file));
+  return envelope.version === 1
+    ? upgradeLegacy(envelope.campaign)
+    : campaignSchema.parse(envelope.campaign);
 }
 
 export function serializeCampaign(campaign: Campaign): string {
   return JSON.stringify(
-    { format: "ordo-campaign", version: 1, campaign },
+    { format: "ordo-campaign", version: 2, campaign },
     null,
     2,
   );

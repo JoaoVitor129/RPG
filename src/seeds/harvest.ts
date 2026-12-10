@@ -1,8 +1,9 @@
-import type { Campaign } from "../domain/campaign";
+import { campaignSchema } from "../domain/campaign";
+import { harvestBestiary } from "./harvestBestiary";
 
 const stages = (items: [string, string][]) =>
   items.map(([name, consequence]) => ({ name, consequence }));
-export const harvest: Campaign = {
+export const harvest = campaignSchema.parse({
   id: "ultima-colheita",
   name: "A Última Colheita",
   description:
@@ -263,6 +264,7 @@ export const harvest: Campaign = {
   })),
   creatures: [
     {
+      ...harvestBestiary.ceifador,
       id: "ceifador",
       name: "Ceifador da Colheita",
       vd: 80,
@@ -282,6 +284,7 @@ export const harvest: Campaign = {
       ],
       ["mae", "Mãe das Raízes", "Ameaça narrativa ligada à árvore ancestral."],
     ].map(([id, name, description]) => ({
+      ...(id === "mae" ? harvestBestiary.mae : {}),
       id,
       name,
       description,
@@ -343,4 +346,4 @@ export const harvest: Campaign = {
   ],
   notes: [],
   activity: [],
-};
+});

@@ -2,7 +2,7 @@
 
 - [x] Inspecionar o workspace e registrar decisões de arquitetura.
 - [x] Fase 1 — Setup, design system, layout, navegação, banco local, campanhas, dashboard e seed.
-- [ ] Fase 2 — Fichas, NPCs, bestiário, motor de dados e inventário.
+- [x] Fase 2 — Fichas, NPCs, bestiário, motor de dados e inventário.
 - [ ] Fase 3 — Combate, recursos, condições e Enigmas de Medo.
 - [ ] Fase 4 — Sessões, eventos, medidores, cronograma e anotações.
 - [ ] Fase 5 — Mapas Konva, fog of war, evidências e investigação.
@@ -17,3 +17,10 @@ A Fase 1 inclui controles de mesa que operam sobre o seed e testes do fluxo de c
 - [x] 5 cenários Playwright no Edge, incluindo backup com capa e projeção em duas janelas.
 - [x] Build estático concluído.
 - [x] Inspeção visual em 1366×768, 1920×1080 e 390×844.
+
+## Verificação da Fase 2
+
+- Migração do IndexedDB e restauração de arquivos da Fase 1.
+- Rolagem por atributo, seleção de dados, DT, ameaça de crítico e histórico.
+- Fichas editáveis, recursos de agentes, relações de NPCs, Enigma no bestiário e inventário vinculado.
+- Testes de regressão da Fase 1, cenários novos no Playwright e build estático.

@@ -1,0 +1,109 @@
+import "fake-indexeddb/auto";
+import Dexie from "dexie";
+import { expect, it } from "vitest";
+import { serializeCampaign, makeId, parseCampaign } from "../domain/campaign";
+import { harvest } from "../seeds/harvest";
+import { IndexedCampaignRepository, OrdoDatabase } from "./database";
+import { upgradeLegacyCampaign } from "./migrations";
+
+function legacyRecord() {
+  return {
+    ...harvest,
+    agents: [
+      {
+        id: "agente-1",
+        name: "Agente editado",
+        nex: 28,
+        hp: { current: 6, max: 12 },
+        effort: null,
+        sanity: null,
+      },
+    ],
+    creatures: harvest.creatures.map(
+      ({ id, name, vd, hp, defense, elements, description, details }) => ({
+        id,
+        name,
+        vd,
+        hp,
+        defense,
+        elements,
+        description,
+        details,
+      }),
+    ),
+    notes: [
+      {
+        id: "nota-antiga",
+        body: "Pista da Fase 1",
+        at: "2026-12-10T12:00:00.000Z",
+      },
+    ],
+    items: undefined,
+    rolls: undefined,
+  };
+}
+
+it("migra o IndexedDB em uso e preserva alterações feitas na Fase 1", async () => {
+  const databaseName = "ordo-migration-" + makeId();
+  const old = new Dexie(databaseName);
+  old
+    .version(1)
+    .stores({ campaigns: "id, status, createdAt", metadata: "key" });
+  const {
+    items: legacyItems,
+    rolls: legacyRolls,
+    ...previous
+  } = legacyRecord();
+  expect(legacyItems).toBeUndefined();
+  expect(legacyRolls).toBeUndefined();
+  await old.table("campaigns").add(previous);
+  await old.table("metadata").add({ key: "harvest-v1" });
+  old.close();
+  const db = new OrdoDatabase(databaseName);
+  const repository = new IndexedCampaignRepository(db);
+  try {
+    await repository.initialize();
+    const [campaign] = await repository.list();
+    expect(campaign.agents[0]).toMatchObject({
+      name: "Agente editado",
+      nex: 28,
+      hp: { current: 6, max: 12 },
+      skills: [],
+    });
+    expect(campaign.notes[0].body).toBe("Pista da Fase 1");
+    expect(campaign.creatures[0].passives).toHaveLength(3);
+    expect(campaign.items).toEqual([]);
+    expect(campaign.rolls).toEqual([]);
+    expect(await db.campaigns.count()).toBe(1);
+  } finally {
+    await db.delete();
+  }
+});
+
+it("restaura JSON antigo com a ficha revisada e transporta o inventário em JSON novo", () => {
+  const old = JSON.stringify({
+    format: "ordo-campaign",
+    version: 1,
+    campaign: legacyRecord(),
+  });
+  const campaign = parseCampaign(old, upgradeLegacyCampaign);
+  expect(campaign.creatures[0].actions[0].name).toBe("Ceifar");
+  const item = {
+    id: "um",
+    name: "Chave",
+    category: "Objeto" as const,
+    description: "",
+    quantity: 1,
+    ownerId: "agente-1",
+    image: null,
+    spaces: null,
+    equipped: false,
+    notes: "",
+  };
+  expect(
+    parseCampaign(
+      serializeCampaign({ ...campaign, items: [item] }),
+      upgradeLegacyCampaign,
+    ).items,
+  ).toEqual([item]);
+});

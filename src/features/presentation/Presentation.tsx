@@ -28,6 +28,14 @@ export default function Presentation() {
           <p>{slide.body}</p>
         </article>
       )}
+      {slide.kind === "roll" && (
+        <article>
+          <p className="eyebrow">Rolagem</p>
+          <h1>{slide.title}</h1>
+          <strong className="projected-total">{slide.total}</strong>
+          <p>{slide.body}</p>
+        </article>
+      )}
     </main>
   );
 }

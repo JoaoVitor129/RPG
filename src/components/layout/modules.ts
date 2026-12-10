@@ -32,7 +32,6 @@ export const modules = [
     label: "Inventário",
     icon: Backpack,
     group: "Registros",
-    later: "Fase 2",
   },
   {
     path: "/combate",

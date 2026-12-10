@@ -1,3 +1,4 @@
+import { upgradeLegacyCampaign } from "./migrations";
 import Dexie, { type EntityTable } from "dexie";
 import {
   blankCampaign,
@@ -16,6 +17,13 @@ export class OrdoDatabase extends Dexie {
       campaigns: "id, status, createdAt",
       metadata: "key",
     });
+    this.version(2)
+      .stores({ campaigns: "id, status, createdAt", metadata: "key" })
+      .upgrade(async (transaction) => {
+        const table = transaction.table<Campaign, string>("campaigns");
+        const values = await table.toArray();
+        await table.bulkPut(values.map(upgradeLegacyCampaign));
+      });
   }
 }
 

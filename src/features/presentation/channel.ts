@@ -1,8 +1,15 @@
 import { z } from "zod";
 import type { Evidence } from "../../domain/campaign";
+import type { RollEntry } from "../../domain/dice";
 
 const publicSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("black") }),
+  z.object({
+    kind: z.literal("roll"),
+    title: z.string(),
+    body: z.string(),
+    total: z.number(),
+  }),
   z.object({
     kind: z.literal("evidence"),
     title: z.string(),
@@ -34,4 +41,17 @@ export function evidenceSlide(evidence: Evidence): PublicSlide {
   return evidence.revealed
     ? { kind: "evidence", title: evidence.title, body: evidence.publicText }
     : { kind: "black" };
+}
+export function rollSlide(roll: RollEntry): PublicSlide | null {
+  if (roll.secret) return null;
+  const outcome =
+    roll.difficulty === null
+      ? ""
+      : ` · DT ${roll.difficulty} · ${roll.success ? "Sucesso" : "Falha"}`;
+  return {
+    kind: "roll",
+    title: roll.label,
+    total: roll.total,
+    body: (roll.actorName || "Mestre") + outcome,
+  };
 }
