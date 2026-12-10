@@ -1,643 +1,159 @@
-# SPEC — Ordo: Central do Mestre
+# SPEC — A Última Colheita | Central do Mestre
 
-## 1. Contexto
+## 1. Objetivo
 
-Desenvolver uma aplicação web completa para auxiliar mestres de RPG do sistema Ordem Paranormal.
+Desenvolver uma aplicação web simples para auxiliar o mestre durante a campanha de Ordem Paranormal RPG "A Última Colheita".
 
-A aplicação deve funcionar como uma central de gerenciamento de campanhas, personagens, criaturas, combates, investigações, mapas, evidências e acontecimentos paranormais.
+A aplicação deverá funcionar como uma ferramenta de consulta e apresentação de evidências durante as sessões de investigação.
 
-A primeira campanha disponibilizada será "A Última Colheita", inspirada em horror folclórico e no episódio Espantalho da série Supernatural.
+O foco é permitir que o mestre navegue pelo mapa da cidade, consulte as pistas disponíveis em cada estabelecimento e apresente as imagens das evidências aos jogadores.
 
-A aplicação deve ser genérica e reutilizável para futuras campanhas, evitando acoplamento entre o código e o conteúdo narrativo.
+A aplicação deverá ser hospedada gratuitamente no GitHub Pages.
 
-Referência conceitual de aplicação:
+Priorizar simplicidade, facilidade de utilização e agilidade durante as sessões.
 
-https://paulohenriqueas.github.io/OrdemParanormal-MVP/
+## 2. Reutilização dos materiais existentes
 
-Não copiar integralmente o código, identidade visual ou assets da aplicação de referência.
+Utilizar exclusivamente os materiais já produzidos para a campanha:
 
-## 2. Objetivo
+- Mapa diurno de Santa Aurora.
+- Mapa noturno de Santa Aurora.
+- Imagens individuais das pistas.
+- PDF do mestre.
+- PDF dos jogadores.
 
-Permitir que o mestre conduza uma sessão completa utilizando apenas a aplicação.
+### Regras obrigatórias
 
-O sistema deverá centralizar:
+- Não gerar novas imagens.
+- Não substituir as imagens existentes.
+- Não utilizar imagens de bancos de imagens.
+- Não redesenhar o mapa.
+- Não modificar a estética das pistas.
+- Não utilizar inteligência artificial para gerar assets.
+- Preservar a resolução e a proporção das imagens originais.
+- Reaproveitar os arquivos existentes no repositório.
 
-- Campanhas.
-- Sessões.
-- Fichas de personagens.
-- NPCs.
-- Criaturas paranormais.
-- Combates.
-- Mapas interativos.
-- Evidências.
-- Rolagem de dados.
-- Eventos de terror.
-- Medidores narrativos.
-- Anotações.
-- Documentos.
-- Apresentação de informações aos jogadores.
+Antes de iniciar a implementação, identificar todos os assets disponíveis e relacioná-los com os respectivos locais e pistas.
 
-Priorizar agilidade durante a utilização em mesa, reduzindo a quantidade de cliques necessários para executar ações frequentes.
+Caso alguma imagem não seja encontrada, registrar a pendência e apresentar uma indicação discreta de imagem indisponível.
 
-## 3. Stack tecnológica
+Os PDFs deverão ser utilizados como fonte de verdade para as informações da campanha.
+
+## 3. Tecnologias
 
 Utilizar:
 
 - React.
-- TypeScript com strict mode.
+- TypeScript.
 - Vite.
 - Tailwind CSS.
-- shadcn/ui.
-- Zustand.
 - React Router com HashRouter.
-- Dexie.js e IndexedDB.
-- React Konva para mapas interativos.
-- Lucide React.
-- Vitest.
-- React Testing Library.
-- Playwright.
-- ESLint.
-- Prettier.
+- Lucide React para ícones.
+- JSON ou TypeScript para armazenamento dos dados.
 
-A aplicação deverá funcionar inicialmente sem backend.
+A aplicação deverá ser completamente estática.
 
-Não utilizar serviços pagos, APIs que exijam assinatura ou dependências de infraestrutura externa para as funcionalidades essenciais.
+Não utilizar backend, banco de dados, autenticação, serviços externos ou APIs pagas.
 
-Preparar o deploy no GitHub Pages através de GitHub Actions.
+Utilizar localStorage apenas para persistir as preferências do mestre e as pistas marcadas como descobertas.
+
+Caso o repositório já possua uma estrutura funcional compatível, priorizar seu reaproveitamento.
 
 ## 4. Identidade visual
 
-### 4.1 Direção artística
+Manter uma estética inspirada em Ordem Paranormal RPG, com aparência de um painel de investigação sobrenatural.
 
-A identidade visual deve ser inspirada na atmosfera de Ordem Paranormal, especialmente na estética de suas ilustrações, quadrinhos e materiais de investigação.
+Características:
 
-Não utilizar uma estética fotorealista.
+- Interface escura.
+- Tons de preto, cinza e vermelho.
+- Texturas discretas.
+- Tipografia temática nos títulos.
+- Informações facilmente legíveis.
+- Elementos ocultistas discretos.
+- Destaque para as imagens originais da campanha.
 
-Características das ilustrações:
+Paleta sugerida:
 
-- Arte digital 2D.
-- Semirrealismo estilizado.
-- Traços de quadrinhos de terror.
-- Contornos desenhados.
-- Sombras profundas.
-- Texturas de pincel.
-- Anatomia expressiva.
-- Iluminação dramática.
-- Paleta dessaturada.
-- Horror sobrenatural.
-- Personagens visualmente consistentes.
-
-Evitar:
-
-- Fotografias realistas.
-- Aparência de renderização 3D.
-- Estética medieval genérica.
-- Estética cartoon infantil.
-- Excesso de neon.
-- Interfaces futuristas.
-- Imagens oficiais protegidas utilizadas sem autorização.
-
-Criar identidade própria, sem reproduzir logotipos ou ilustrações oficiais.
-
-### 4.2 Interface
-
-Utilizar uma interface predominantemente escura.
-
-Paleta inicial:
-
-- Background principal: #101013.
-- Background secundário: #17171C.
-- Superfícies: #202026.
-- Bordas: #38343B.
+- Fundo principal: #121214.
+- Fundo secundário: #1B1B1F.
+- Superfícies: #242428.
+- Bordas: #393439.
 - Vermelho principal: #A52D35.
-- Vermelho de destaque: #D45B5B.
+- Vermelho de destaque: #C94B4B.
 - Texto principal: #E8E3DB.
 - Texto secundário: #A6A1AA.
-- Sangue: #B52B35.
-- Morte: #85858A.
-- Conhecimento: #C6A04D.
-- Energia: #9356C7.
-- Medo: #D8D8E0.
 
-Utilizar tipografia temática nos títulos e tipografia altamente legível nos textos e informações de combate.
-
-Adicionar texturas discretas, documentos envelhecidos e elementos ocultistas sem comprometer a legibilidade.
-
-Não transformar todas as informações em cards. Utilizar tabelas, abas, painéis laterais e listas quando forem mais eficientes.
-
-### 4.3 Assets
-
-Criar uma estrutura para armazenamento de imagens:
-
-- assets/characters
-- assets/npcs
-- assets/creatures
-- assets/locations
-- assets/maps
-- assets/evidence
-- assets/items
-- assets/symbols
-- assets/textures
-
-Permitir upload, substituição, remoção e visualização ampliada de imagens.
-
-Caso não existam imagens disponíveis, utilizar placeholders temáticos próprios.
-
-Não buscar imagens fotorealistas automaticamente na internet.
-
-Criar um arquivo ART_DIRECTION.md contendo as diretrizes artísticas e prompts individuais para geração posterior de cada asset.
+Evitar animações excessivas, menus complexos e elementos que ocupem espaço desnecessariamente.
 
 ## 5. Navegação
 
-Criar menu lateral recolhível com os seguintes módulos:
+A aplicação deverá possuir somente duas abas principais:
 
-- Dashboard.
-- Campanhas.
-- Sessões.
-- Agentes.
-- NPCs.
-- Bestiário.
-- Combate.
-- Mapas.
-- Investigação.
-- Evidências.
-- Inventário.
-- Dados.
-- Anotações.
-- Configurações.
-
-Disponibilizar uma barra superior contendo:
-
-- Campanha ativa.
-- Sessão ativa.
-- Busca global.
-- Rolagem rápida de dados.
-- Acesso ao modo mestre.
-- Acesso ao modo apresentação.
-
-## 6. Dashboard do mestre
-
-Exibir:
-
-- Nome da campanha.
-- Imagem de capa.
-- Resumo da história.
-- Sessão atual.
-- Dia e período atual.
-- Quantidade de agentes.
-- NEX individual.
-- VD de referência do grupo.
-- Status dos personagens.
-- Próximos acontecimentos.
-- NPCs relevantes.
-- Pistas descobertas.
-- Pistas pendentes.
-- Objetivos atuais.
-- Medidores narrativos.
-- Anotações recentes.
-
-Disponibilizar ações rápidas:
-
-- Rolar dados.
-- Sortear evento de terror.
-- Aumentar ou diminuir suspeita.
-- Avançar horário.
-- Avançar dia.
-- Iniciar combate.
-- Abrir mapa.
-- Revelar evidência.
-- Registrar anotação.
-
-## 7. Gerenciamento de campanhas
-
-Implementar CRUD completo de campanhas.
-
-Cada campanha deverá possuir:
-
-- ID.
-- Nome.
-- Descrição.
-- História pública.
-- História secreta.
-- Imagem de capa.
-- Status.
-- Data de criação.
-- Sessões.
-- Agentes.
-- NPCs.
-- Criaturas.
-- Mapas.
-- Evidências.
-- Itens.
-- Eventos.
-- Medidores personalizados.
-- Configurações próprias.
-
-Permitir criar campanhas vazias ou utilizar modelos predefinidos.
-
-Permitir duplicar, arquivar, importar e exportar campanhas.
-
-Garantir isolamento entre os dados de campanhas diferentes.
-
-## 8. Gerenciamento de sessões
-
-Cada sessão deverá possuir:
-
-- Número.
-- Título.
-- Data.
-- Resumo.
-- Introdução narrada.
-- Objetivos.
-- Cenas planejadas.
-- NPCs envolvidos.
-- Locais.
-- Evidências.
-- Eventos programados.
-- Combates previstos.
-- Anotações do mestre.
-- Resumo pós-sessão.
-
-Cada cena poderá possuir:
-
-- Título.
-- Descrição para o mestre.
-- Texto para leitura aos jogadores.
-- Imagem.
-- Trilha sonora opcional.
-- NPCs relacionados.
-- Testes sugeridos.
-- DT dos testes.
-- Consequências de sucesso.
-- Consequências de falha.
-- Pistas relacionadas.
-
-Permitir marcar cenas como pendentes, em andamento, concluídas ou ignoradas.
-
-Não obrigar o mestre a executar cenas em uma ordem linear.
-
-## 9. Fichas dos agentes
-
-Criar fichas editáveis compatíveis com os principais conceitos de Ordem Paranormal.
-
-### Dados gerais
-
-- Nome.
-- Retrato.
-- Idade.
-- Origem.
-- Classe.
-- Trilha.
-- NEX.
-- Patente.
-- Histórico.
-- Personalidade.
-- Objetivos.
-
-### Atributos
-
-- Agilidade.
-- Força.
-- Intelecto.
-- Presença.
-- Vigor.
-
-### Recursos
-
-- PV atual e máximo.
-- PE atual e máximo.
-- SAN atual e máxima.
-- Defesa.
-- Esquiva.
-- Bloqueio.
-- Deslocamento.
-- Limite de PE por turno.
-
-### Informações complementares
-
-- Perícias.
-- Poderes.
-- Habilidades.
-- Rituais.
-- Armas.
-- Proteções.
-- Equipamentos.
-- Inventário.
-- Condições.
-- Afinidade elemental.
-- Anotações.
-
-Permitir:
-
-- Editar valores manualmente.
-- Aplicar dano.
-- Recuperar PV.
-- Gastar PE.
-- Recuperar PE.
-- Aplicar dano mental.
-- Recuperar SAN.
-- Adicionar condições.
-- Rolar testes diretamente da ficha.
-- Duplicar personagens.
-
-Exibir barras visuais de PV, PE e SAN.
-
-Não inventar regras oficiais.
-
-Quando uma regra depender da edição do livro ou não estiver especificada, permitir configuração manual e documentar a limitação.
-
-## 10. NPCs
-
-Implementar cadastro completo de NPCs.
-
-Campos:
-
-- Nome.
-- Retrato.
-- Idade.
-- Ocupação.
-- Localização.
-- Personalidade.
-- Aparência.
-- Motivação.
-- História.
-- Informações públicas.
-- Informações secretas.
-- Conhecimento sobre o paranormal.
-- Segredos.
-- Relacionamentos.
-- Pistas que pode fornecer.
-- Diálogos sugeridos.
-- Status.
-- Nível de confiança.
-- Nível de hostilidade.
-- Ficha de combate opcional.
-
-Permitir relacionar NPCs com locais, evidências, sessões e outros NPCs.
-
-Criar filtros por localização, status e participação na investigação.
-
-## 11. Bestiário
-
-Implementar cadastro de criaturas paranormais.
-
-Cada criatura deverá possuir:
-
-- Nome.
-- Imagem.
-- Descrição.
-- Elemento principal.
-- Elementos secundários.
-- VD.
-- PV.
-- Defesa.
-- Deslocamento.
-- Atributos.
-- Perícias.
-- Resistências.
-- Vulnerabilidades.
-- Imunidades.
-- Presença perturbadora.
-- Ataques.
-- Ações.
-- Habilidades passivas.
-- Habilidades especiais.
-- Enigma de Medo.
-- Comportamento.
-- Condições de manifestação.
-- Estratégias sugeridas para o mestre.
-- Fases de combate.
-
-Permitir marcar o Enigma de Medo como resolvido ou não resolvido.
-
-A resolução deverá alterar as habilidades configuradas da criatura.
-
-Diferenciar a ficha original da criatura de suas instâncias utilizadas em combate.
-
-Alterações de PV durante um combate não deverão modificar o cadastro original.
-
-## 12. Sistema de combate
-
-Criar um painel de gerenciamento de combate.
-
-Funcionalidades:
-
-- Adicionar agentes, NPCs e criaturas.
-- Rolar iniciativa.
-- Editar iniciativa manualmente.
-- Ordenar participantes.
-- Avançar turno.
-- Voltar turno.
-- Controlar rodadas.
-- Aplicar dano.
-- Aplicar cura.
-- Gastar recursos.
-- Aplicar condições.
-- Controlar duração das condições.
-- Rolar ataques.
-- Rolar dano.
-- Registrar acontecimentos.
-- Ativar habilidades.
-- Controlar fases de chefes.
-- Resolver Enigmas de Medo.
-- Encerrar combate.
-- Desfazer ações recentes.
-
-Exibir a ficha do participante ativo em um painel lateral.
-
-Permitir que habilidades automáticas sejam aplicadas no início ou final do turno, mediante configuração.
-
-Registrar um histórico das ações.
-
-O mestre deverá poder sobrescrever qualquer cálculo automático.
-
-## 13. Sistema de dados
-
-Implementar um motor de rolagem independente da interface.
-
-Suportar:
-
-- D4.
-- D6.
-- D8.
-- D10.
-- D12.
-- D20.
-- D100.
-- Múltiplos dados.
-- Modificadores positivos e negativos.
-- Expressões como 2d8+5.
-- Seleção do maior resultado.
-- Seleção do menor resultado.
-- Margem de ameaça configurável.
-- Multiplicador de crítico configurável.
-
-Implementar testes de perícia com quantidade de d20 baseada no atributo, seleção do resultado apropriado e aplicação de bônus.
-
-Permitir testes com DT configurável.
-
-Exibir:
-
-- Dados individuais.
-- Resultado selecionado.
-- Modificadores.
-- Resultado final.
-- DT.
-- Sucesso ou falha.
-- Personagem responsável.
-- Horário da rolagem.
-
-Utilizar uma fonte de aleatoriedade adequada, preferencialmente Web Crypto.
-
-Manter histórico de rolagens por sessão.
-
-Permitir rolagens secretas do mestre.
-
-## 14. Sistema de eventos de terror
-
-Criar um módulo genérico de tabelas aleatórias.
-
-Cada tabela deverá possuir:
-
-- Nome.
-- Descrição.
-- Tipo de dado.
-- Eventos.
-- Peso ou intervalo de resultados.
-- Condições de ativação.
-- Histórico.
-- Configuração de repetição.
-
-Disponibilizar botão para sortear eventos.
-
-Permitir selecionar manualmente um evento.
-
-Exibir descrição narrativa, consequências opcionais e testes sugeridos.
-
-Não aplicar dano mental automaticamente sem confirmação do mestre.
-
-Criar inicialmente uma tabela 1d12 denominada "Eventos de Terror de Santa Aurora":
-
-1. Um agente acorda com terra debaixo das unhas, mesmo sem ter saído do quarto.
-2. Uma fotografia antiga mostra um dos agentes ao lado dos fundadores da cidade.
-3. O telefone de um desaparecido liga para os agentes. Do outro lado, apenas respiração e folhas.
-4. Uma maçã perfeitamente saudável está cheia de dentes humanos.
-5. Uma criança desenha cinco espantalhos e escreve os nomes dos agentes embaixo deles.
-6. O espantalho aparece em uma fotografia, embora não estivesse presente no momento do registro.
-7. Todos os relógios da pousada param simultaneamente.
-8. Um morador chama um agente pelo nome de uma vítima desaparecida há décadas.
-9. Uma pessoa desaparecida bate na janela, mas não deixa pegadas.
-10. Um agente escuta sua própria voz pedindo socorro dentro do pomar.
-11. Todos os moradores da lanchonete interrompem suas conversas e olham para um agente.
-12. Uma raiz cresce dentro da mochila de um personagem.
-
-Permitir editar, excluir e adicionar eventos.
-
-## 15. Medidores narrativos
-
-Criar um sistema genérico de medidores configuráveis.
-
-Cada medidor deverá possuir:
-
-- Nome.
-- Descrição.
-- Valor mínimo.
-- Valor máximo.
-- Valor atual.
-- Cor.
-- Visibilidade.
-- Estágios.
-- Consequências por estágio.
-- Histórico de alterações.
-
-### 15.1 Suspeita dos moradores
-
-Valor inicial: 0.
-
-Valor máximo: 5.
-
-Estágios:
-
-0 — Hospitalidade: moradores receptivos e prestativos.
-
-1 — Curiosidade: moradores fazem perguntas sobre os agentes.
-
-2 — Vigilância: agentes começam a ser observados.
-
-3 — Obstrução: documentos desaparecem e acessos são bloqueados.
-
-4 — Hostilidade: moradores tentam impedir a investigação.
-
-5 — Caçada: moradores abandonam a aparência de hospitalidade e confrontam os agentes.
-
-Permitir aumentar e diminuir o valor diretamente pelo dashboard.
-
-### 15.2 Manifestação paranormal
-
-Criar um segundo medidor opcional, de 0 a 6.
-
-Representa o avanço da manifestação da entidade ancestral.
-
-0 — Dormência.
-1 — Sussurros.
-2 — Alterações ambientais.
-3 — Atividade das raízes.
-4 — Enfraquecimento da Membrana.
-5 — Manifestação iminente.
-6 — Despertar da entidade.
-
-Ambos os medidores são mecânicas narrativas homebrew.
-
-Não confundir esses medidores com SAN ou regras oficiais de Ordem Paranormal.
-
-## 16. Sistema de mapas
-
-Implementar mapas interativos utilizando React Konva.
-
-Permitir:
-
-- Upload de mapas.
-- Zoom.
-- Pan.
-- Modo tela cheia.
-- Grid quadrado opcional.
-- Ajuste do tamanho do grid.
-- Criação de marcadores.
-- Criação de tokens.
-- Movimentação de tokens.
-- Associação de tokens com personagens.
-- Medição de distância.
-- Anotações.
-- Áreas ocultas.
-- Fog of war manual.
-- Revelação de regiões.
-- Marcadores exclusivos do mestre.
-
-Tipos de mapa:
-
-- Mapa regional.
-- Mapa da cidade.
-- Mapa de estabelecimento.
-- Mapa de combate.
-
-Ao selecionar um marcador, abrir as informações do local correspondente.
-
-Cada local poderá possuir:
-
-- Nome.
-- Imagem.
-- Descrição pública.
-- Descrição secreta.
-- NPCs.
+- Mapa.
 - Pistas.
-- Evidências.
-- Eventos.
-- Mapa interno.
-- Status de exploração.
 
-Criar um mapa inicial esquemático e editável de Santa Aurora.
+O cabeçalho deverá apresentar:
 
-Locais obrigatórios:
+- Título: A Última Colheita.
+- Subtítulo: Central do Mestre.
+- Menu de navegação.
+- Botão para tela cheia.
+
+Rotas:
+
+- /#/mapa
+- /#/pistas
+
+A página inicial deverá ser o mapa.
+
+Não criar páginas adicionais de gerenciamento.
+
+## 6. Aba Mapa
+
+### 6.1 Objetivo
+
+Utilizar o mapa de Santa Aurora como principal ferramenta de navegação da investigação.
+
+O mestre deverá conseguir clicar diretamente nos locais da cidade e consultar as informações e evidências disponíveis.
+
+### 6.2 Exibição do mapa
+
+Utilizar as duas imagens originais já produzidas:
+
+- Santa Aurora durante o dia.
+- Santa Aurora durante a noite.
+
+Disponibilizar um seletor simples para alternar entre dia e noite.
+
+O mapa deverá ocupar a maior parte da área disponível na tela.
+
+Implementar:
+
+- Zoom.
+- Movimentação do mapa.
+- Restaurar enquadramento.
+- Tela cheia.
+- Locais clicáveis.
+- Identificação dos locais ao passar o mouse.
+
+A troca entre os mapas deverá preservar o local selecionado e, quando possível, o enquadramento atual.
+
+### 6.3 Legenda
+
+Não adicionar uma legenda extensa na lateral do mapa.
+
+Caso seja necessário complementar as identificações presentes na imagem original, utilizar uma legenda compacta abaixo do mapa.
+
+Não modificar permanentemente a imagem para inserir marcadores ou legendas.
+
+Os elementos interativos deverão ser implementados como uma camada sobreposta ao mapa original.
+
+### 6.4 Locais interativos
+
+Cadastrar os locais existentes no mapa e nos materiais da campanha.
+
+Locais previstos:
 
 - Entrada da cidade.
 - Praça central.
@@ -650,677 +166,567 @@ Locais obrigatórios:
 - Cemitério.
 - Casa abandonada do fundador.
 - Pomar Valença.
-- Árvore ancestral, inicialmente oculta.
-
-## 17. Sistema de investigação
-
-Criar um quadro de investigação inspirado em murais de evidências.
-
-Permitir criar nós representando:
-
-- Pessoas.
-- Locais.
-- Documentos.
-- Objetos.
-- Acontecimentos.
-- Criaturas.
-- Hipóteses.
-- Revelações.
-
-Permitir conectar nós através de relações visuais.
-
-Exemplos:
-
-- Pessoa esteve em determinado local.
-- Documento menciona determinado NPC.
-- Evidência pertence a uma vítima.
-- Acontecimento está relacionado a um ritual.
-
-Permitir arrastar, reorganizar, editar e excluir nós.
-
-Persistir posições e conexões.
-
-Criar uma visão exclusiva do mestre com todas as relações e uma visão pública contendo apenas informações reveladas.
-
-## 18. Evidências e documentos
-
-Cada evidência deverá possuir:
-
-- Título.
-- Tipo.
-- Imagem.
-- Documento opcional.
-- Descrição pública.
-- Descrição secreta.
-- Local de descoberta.
-- NPC relacionado.
-- Sessão relacionada.
-- Teste sugerido.
-- DT sugerida.
-- Informações complementares.
-- Revelações associadas.
-- Status de descoberta.
-- Visibilidade.
-
-Tipos:
-
-- Fotografia.
-- Carta.
-- Diário.
-- Jornal.
-- Documento policial.
-- Gravação.
-- Objeto.
-- Símbolo.
-- Mapa.
-- Mensagem.
-
-Permitir revelar evidências individualmente aos jogadores.
-
-Criar visualização ampliada sem informações secretas.
-
-Permitir impressão de evidências em formato apropriado para utilização presencial.
-
-Não esconder pistas essenciais atrás de um único teste obrigatório.
-
-## 19. Modo apresentação
-
-Criar uma segunda interface para exibição aos jogadores.
-
-Essa interface deverá poder ser aberta em outra janela do navegador ou monitor.
-
-O mestre poderá selecionar o conteúdo apresentado:
-
-- Imagem de NPC.
-- Criatura.
-- Local.
-- Mapa.
-- Evidência.
-- Documento.
-- Texto narrativo.
-- Ordem de iniciativa.
-- Resultado público de rolagem.
-- Tela escura.
-
-Sincronizar as janelas através de BroadcastChannel e persistência local quando necessário.
-
-Não exibir:
-
-- Segredos.
-- PV ocultos de criaturas.
-- Enigmas não resolvidos.
-- Anotações privadas.
-- Eventos futuros.
-- Marcadores ocultos.
-- Rolagens secretas.
-
-Utilizar modelos de dados públicos separados para evitar exposição acidental pela interface.
-
-O modo apresentação local não representa uma barreira de segurança contra usuários com acesso ao mesmo perfil do navegador ou às ferramentas de desenvolvimento.
-
-## 20. Anotações
-
-Implementar editor de anotações com suporte a Markdown.
-
-Permitir associar anotações a:
-
-- Campanhas.
-- Sessões.
-- Personagens.
-- NPCs.
-- Criaturas.
-- Locais.
-- Evidências.
-
-Disponibilizar busca textual, tags, favoritos e salvamento automático.
-
-## 21. Persistência
-
-Utilizar IndexedDB para armazenar dados e imagens.
-
-Implementar:
-
-- Versionamento do schema.
-- Migrações.
-- Salvamento automático.
-- Exportação completa de campanha.
-- Importação de campanha.
-- Validação dos arquivos importados.
-- Backup manual.
-- Restauração de backup.
-- Tratamento de conflitos de IDs.
-- Confirmação antes de operações destrutivas.
-
-O backup deverá incluir todos os dados e assets necessários para restaurar a campanha.
-
-Não depender exclusivamente de localStorage.
-
-Não enviar informações da campanha para serviços externos.
-
-## 22. Campanha inicial: A Última Colheita
-
-Criar seed idempotente contendo a campanha inicial.
-
-### Configuração
-
-- Nome: A Última Colheita.
-- Sistema: Ordem Paranormal.
-- Localidade: Santa Aurora, cidade fictícia de Minas Gerais.
-- Quantidade de agentes: 5.
-- NEX inicial: 15%.
-- VD de referência do grupo: 75.
-- Sessões planejadas: 5.
-- Ciclo narrativo: 7 dias.
-- Elemento principal: Sangue.
-- Elemento secundário: Morte.
-- Temática: horror folclórico, investigação e sobrevivência.
-
-Criar cinco espaços de personagens editáveis, sem definir classes ou atributos definitivos.
-
-### História secreta
-
-Em 1926, Santa Aurora sofreu uma seca devastadora.
-
-Augusto Valença, um dos fundadores, encontrou um manuscrito ocultista contendo um ritual que prometia devolver a fertilidade à terra.
-
-O ritual foi realizado diante de uma árvore ancestral, utilizando duas vítimas humanas como oferendas.
-
-Uma manifestação paranormal atravessou a Membrana.
-
-A entidade passou a utilizar um espantalho como extensão física.
-
-Durante cem anos, moradores mantiveram um pacto, oferecendo duas pessoas por ano em troca da prosperidade da cidade.
-
-A verdadeira entidade está vinculada à árvore ancestral e utiliza a prosperidade para manter a população no local.
-
-No centenário do primeiro ritual, a manifestação está próxima de se completar.
-
-Os agentes precisam descobrir a verdade, impedir os próximos sacrifícios e romper o vínculo paranormal.
-
-### Gancho inicial
-
-A Ordem envia cinco agentes para investigar o desaparecimento de um casal e de um investigador particular.
-
-A última mensagem do investigador foi:
-
-"Eles sabem que estou procurando. Todo mundo aqui sabe. Tem alguma coisa naquele pomar. Se eu não voltar, não confiem em ninguém."
-
-### NPCs iniciais
-
-Antônio Valença:
-
-- Prefeito.
-- 63 anos.
-- Líder do pacto.
-- Acredita que os sacrifícios são necessários para proteger a população.
-
-Dona Marta:
-
-- Comerciante.
-- 52 anos.
-- Proprietária da lanchonete.
-- Recebe os viajantes escolhidos como oferendas.
-
-Delegado Ferreira:
-
-- 46 anos.
-- Participa do pacto por medo.
-- Pode se tornar aliado dos agentes.
-
-Helena Valença:
-
-- 22 anos.
-- Neta do prefeito.
-- Desconhece a verdadeira extensão do pacto.
-- Pode se tornar uma futura oferenda.
-
-Sebastião:
-
-- 81 anos.
-- Tentou impedir um sacrifício décadas atrás.
-- Conhece parte da verdade sobre a árvore ancestral.
-
-Elias:
-
-- Mecânico local.
-- Responsável por dificultar a saída dos viajantes escolhidos.
-- Guarda pertences de desaparecidos.
-
-### Sessões iniciais
-
-Sessão 1 — Sejam bem-vindos a Santa Aurora.
-
-Sessão 2 — Aquilo que anda à noite.
-
-Sessão 3 — O preço da prosperidade.
-
-Sessão 4 — A noite da colheita.
-
-Sessão 5 — As raízes do mal.
-
-Criar resumos e objetivos iniciais editáveis, sem inventar uma narrativa definitiva para todas as cenas.
-
-### Cronograma narrativo
-
-Dia 1: chegada dos agentes.
-
-Dia 2: chegada de um novo casal de viajantes.
-
-Dia 3: escolha das próximas oferendas.
-
-Dia 4: perseguição aos marcados.
-
-Dia 5: Festa da Colheita.
-
-Dia 6: preparação do sacrifício.
-
-Dia 7: tentativa de conclusão do pacto.
-
-Os acontecimentos devem ser editáveis, adiáveis e canceláveis.
-
-### Revelações principais
-
-1. Os desaparecimentos seguem um padrão anual.
-2. Parte dos moradores participa de um pacto.
-3. O espantalho é uma manifestação paranormal.
-4. Os sacrifícios sustentam o vínculo.
-5. A árvore ancestral é a fonte do poder.
-6. A entidade está próxima de despertar completamente.
-
-Associar pelo menos três possíveis fontes de pistas a cada revelação.
-
-### Evidências iniciais
-
-- Cartazes de desaparecidos.
-- Fotografias dos fundadores.
-- Diário do investigador.
-- Diário de Augusto Valença.
-- Livro de sacrifícios.
-- Registros da oficina.
-- Registros policiais.
-- Mapa antigo da cidade.
-- Fotografias do espantalho.
-- Manuscrito ocultista.
-
-Criar registros iniciais editáveis, com placeholders para os documentos e imagens definitivos.
-
-## 23. Boss inicial: Ceifador da Colheita
-
-Criatura homebrew com valores preliminares e editáveis.
-
-### Estatísticas
-
-- VD: 80.
-- Elementos: Sangue, Morte e Medo.
-- PV: 150.
-- Defesa: 20.
-- Deslocamento: 9 metros.
-- AGI: 2.
-- FOR: 3.
-- INT: 1.
-- PRE: 2.
-- VIG: 3.
-
-### Presença perturbadora
-
-3d6 de dano mental.
-
-Vontade DT 20 reduz à metade.
-
-### Resistências
-
-- Dano físico: 5.
-- Sangue: 10.
-
-### Vulnerabilidade
-
-- Morte.
-
-### Ações
-
-Ceifar:
-
-- Teste de ataque: 3d20+10, mantendo o maior d20.
-- Dano: 2d8+5 de corte.
-
-Raízes da Colheita:
-
-- Alcance curto.
-- Reflexos DT 20.
-- Em caso de falha, aplica a condição agarrado.
-- Permitir configurar duração e forma de escapar.
-
-Voz dos Mortos:
-
-- Vontade DT 20.
-- Em caso de falha, aplica a condição abalado por uma rodada.
-
-### Habilidades passivas
-
-Regeneração Profana:
-
-Recupera 15 PV no início do turno enquanto o Enigma de Medo estiver ativo.
-
-Imobilidade:
-
-Permanece inanimado durante o dia, exceto quando a árvore ancestral está ameaçada.
-
-Retorno da Colheita:
-
-Se reduzido a 0 PV antes da resolução do Enigma de Medo, pode retornar na noite seguinte.
-
-### Enigma de Medo
-
-Destruir a árvore ancestral rompe o vínculo da criatura.
-
-Ao marcar o Enigma de Medo como resolvido:
-
-- Desativar Regeneração Profana.
-- Desativar Retorno da Colheita.
-- Remover as resistências configuradas.
-
-Não restaurar automaticamente o PV da criatura ao resolver o enigma.
-
-Permitir desfazer a resolução.
-
-### Outras criaturas
-
-Criar registros preliminares para:
-
-- Enraizados.
-- Devotos da Colheita.
-- Mãe das Raízes.
-
-A Mãe das Raízes deve ser tratada inicialmente como ameaça narrativa, sem combate convencional obrigatório.
-
-Todas as fichas homebrew devem possuir identificação de conteúdo não oficial e permitir ajustes de balanceamento.
-
-## 24. Direção artística da campanha
-
-Criar prompts individuais em ART_DIRECTION.md para:
-
-- Capa da campanha.
-- Seis NPCs iniciais.
-- Ceifador da Colheita.
-- Enraizados.
-- Devotos da Colheita.
-- Mãe das Raízes.
-- Todos os estabelecimentos.
-- Pomar.
 - Árvore ancestral.
-- Festa da Colheita.
-- Evidências ilustradas.
+
+Validar essa relação com o mapa original e os PDFs antes de cadastrar os locais.
+
+Não inventar estabelecimentos adicionais.
+
+Utilizar coordenadas percentuais relativas às dimensões da imagem.
+
+Permitir coordenadas independentes para os mapas diurno e noturno, caso necessário.
+
+Os marcadores deverão ser discretos e não esconder elementos importantes da ilustração.
+
+### 6.5 Seleção de um local
+
+Ao clicar em um local, abrir um painel lateral direito contendo:
+
+- Nome do local.
+- Descrição breve.
+- NPCs presentes, apenas como informação narrativa.
+- Informações exclusivas do mestre.
+- Eventos relevantes.
+- Lista de pistas disponíveis.
+- Testes necessários para encontrar cada pista.
+- DT dos testes, quando aplicável.
+- Consequências de falha, quando descritas no PDF.
+
+O painel deverá possuir um botão para fechar e retornar ao mapa.
+
+Em dispositivos móveis, o painel poderá ser apresentado como modal.
+
+### 6.6 Pistas relacionadas ao local
+
+Cada pista deverá ser apresentada como um item clicável contendo:
+
+- Miniatura da imagem original.
+- Nome da pista.
+- Identificação da evidência.
+- Status de descoberta.
+
+Ao clicar na pista, abrir sua imagem em tela cheia.
+
+Permitir marcar uma pista como descoberta.
+
+Uma pista descoberta deverá continuar disponível para consulta.
+
+Uma mesma evidência poderá estar associada a mais de um local.
+
+### 6.7 Exemplo de utilização
+
+1. Os jogadores decidem investigar a Oficina do Elias.
+2. O mestre clica na oficina no mapa.
+3. O painel apresenta as informações do estabelecimento.
+4. O mestre consulta as pistas e os testes necessários.
+5. Os jogadores encontram os registros da oficina.
+6. O mestre clica na imagem da evidência.
+7. A imagem é exibida em tela cheia.
+8. Ao fechar a imagem, o mestre retorna ao painel da oficina.
+
+Esse fluxo deverá funcionar com o menor número possível de cliques.
+
+## 7. Aba Pistas
+
+### 7.1 Objetivo
+
+Disponibilizar acesso rápido a todas as evidências da campanha, independentemente do local em que são encontradas.
+
+### 7.2 Galeria
+
+Criar uma galeria de pistas utilizando as imagens originais já produzidas.
+
+Cada card deverá apresentar:
+
+- Miniatura.
+- Identificação.
+- Nome da pista.
+- Local onde pode ser encontrada.
+- Categoria.
+- Status de descoberta.
+
+Disponibilizar:
+
+- Busca por nome.
+- Busca pelo identificador da pista.
+- Filtro por local.
+- Filtro por categoria.
+- Filtro por pistas descobertas.
+- Filtro por pistas não descobertas.
+- Botão para limpar filtros.
+
+Categorias sugeridas:
+
+- Fotografias.
+- Documentos.
+- Diários.
+- Registros.
+- Mensagens.
+- Jornais.
 - Mapas.
+- Manuscritos.
 
-Manter consistência visual entre todos os assets.
+### 7.3 Evidências da campanha
 
-Prompt-base:
+Cadastrar as evidências utilizando as imagens já existentes:
 
-"Ilustração digital 2D de horror sobrenatural brasileiro, estética de graphic novel de terror investigativo, personagens semirrealistas estilizados, contornos expressivos desenhados à mão, sombras profundas, texturas de pincel, iluminação dramática, cores dessaturadas, atmosfera ocultista e perturbadora, composição narrativa, arte original."
+| ID | Evidência |
+|---|---|
+| P01 | Cartaz de desaparecimento de Lucas e Camila |
+| P02 | Cartaz de desaparecimento de Rafael |
+| P03 | Últimas mensagens de Rafael |
+| P04 | Fotografia dos quatro fundadores de 1926 |
+| P05 | Diário do investigador |
+| P06 | Registros da oficina |
+| P07 | Registros policiais |
+| P08 | Fotografia do espantalho |
+| P09 | Jornal antigo sobre a grande seca |
+| P10 | Diário de Augusto Valença |
+| P11 | Livro de sacrifícios |
+| P12 | Manuscrito ocultista |
+| P13 | Mapa antigo de Santa Aurora |
+| P14 | Panfleto da Festa da Colheita |
 
-Negative prompt:
+Validar os nomes e a relação das evidências com os materiais existentes.
 
-"Photorealistic, photography, hyperrealism, 3D render, CGI, plastic skin, childish cartoon, generic medieval fantasy, excessive neon, stock photo, watermark, logo."
+Não gerar imagens para substituir arquivos ausentes.
 
-Não gerar imagens definitivas utilizando serviços externos sem autorização.
+### 7.4 Informações exclusivas do mestre
 
-## 25. Arquitetura
+Cada pista deverá possuir informações complementares para consulta:
 
-Organizar o projeto por funcionalidades e domínios.
+- Onde pode ser encontrada.
+- Como pode ser encontrada.
+- Perícia necessária.
+- DT.
+- Informação revelada.
+- Relação com outras pistas.
+- Consequência de falha.
+- Transcrição do documento, quando disponível.
+
+Essas informações deverão ser obtidas dos PDFs.
+
+Não inventar informações ausentes nos materiais.
+
+As informações exclusivas do mestre não deverão aparecer no modo apresentação.
+
+## 8. Visualizador de pistas
+
+### 8.1 Objetivo
+
+Permitir que o mestre apresente as imagens das evidências aos jogadores de maneira rápida, sem revelar informações secretas.
+
+O mesmo componente deverá ser utilizado na aba Mapa e na aba Pistas.
+
+### 8.2 Comportamento
+
+Ao clicar em uma pista:
+
+- Abrir um visualizador ocupando toda a tela.
+- Utilizar fundo preto.
+- Centralizar a imagem original.
+- Preservar a proporção da imagem.
+- Não cortar partes do documento.
+- Permitir zoom.
+- Permitir movimentação da imagem ampliada.
+- Permitir restaurar o enquadramento.
+- Permitir tela cheia através da Fullscreen API.
+- Permitir fechar com ESC.
+
+Ao fechar, retornar exatamente ao contexto anterior, preservando:
+
+- Local selecionado.
+- Mapa diurno ou noturno.
+- Zoom do mapa.
+- Filtros da galeria.
+- Posição de rolagem.
+
+Não exibir automaticamente a próxima pista, evitando revelações acidentais.
+
+### 8.3 Modo apresentação
+
+Disponibilizar um botão denominado "Apresentar aos jogadores".
+
+Essa ação deverá abrir uma janela separada contendo exclusivamente a imagem selecionada.
+
+A janela de apresentação não deverá exibir:
+
+- Menu de navegação.
+- Lista de pistas.
+- Informações exclusivas do mestre.
+- Localização secreta.
+- Testes.
+- DT.
+- Explicações sobre a evidência.
+- Outras imagens da campanha.
+
+Permitir utilizar essa janela em um segundo monitor ou compartilhamento de tela.
+
+Utilizar BroadcastChannel, caso necessário, para atualizar a imagem apresentada quando o mestre selecionar explicitamente outra evidência.
+
+Disponibilizar uma ação para deixar a tela de apresentação preta.
+
+Não atualizar a apresentação apenas porque o mestre está navegando entre as pistas.
+
+### 8.4 Apresentação do mapa
+
+Disponibilizar também uma opção para apresentar o mapa aos jogadores.
+
+Nesse modo, exibir somente a imagem original do mapa selecionado, sem:
+
+- Marcadores secretos.
+- Painéis de investigação.
+- Informações do mestre.
+- Indicadores de pistas.
+- Informações sobre locais ocultos adicionadas pela aplicação.
+
+Caso a própria imagem original contenha informações secretas, sinalizar isso ao mestre antes da apresentação.
+
+## 9. Controle de pistas descobertas
+
+Permitir marcar e desmarcar pistas como descobertas.
+
+O status deverá ser compartilhado entre a aba Mapa e a aba Pistas.
+
+Utilizar indicadores visuais discretos:
+
+- Não descoberta.
+- Descoberta.
+
+Disponibilizar um contador simples de progresso:
+
+Exemplo: 5 de 14 pistas descobertas.
+
+Persistir esse estado no localStorage.
+
+Disponibilizar uma opção para redefinir todas as pistas mediante confirmação.
+
+Não bloquear a visualização de pistas ainda não descobertas, pois a aplicação é destinada ao mestre.
+
+## 10. Organização do projeto
+
+Separar os dados da campanha dos componentes da interface.
 
 Estrutura sugerida:
 
     src/
-      app/
       components/
-        ui/
         layout/
-        shared/
-      features/
-        dashboard/
-        campaigns/
-        sessions/
-        characters/
-        npcs/
-        bestiary/
-        combat/
-        dice/
-        maps/
-        investigation/
-        evidence/
-        inventory/
-        events/
-        meters/
-        notes/
+          Header.tsx
+          Navigation.tsx
+        map/
+          InteractiveMap.tsx
+          MapMarker.tsx
+          LocationPanel.tsx
+          MapControls.tsx
+        clues/
+          ClueCard.tsx
+          ClueGallery.tsx
+          ClueFilters.tsx
+          ClueViewer.tsx
+          ClueDetails.tsx
         presentation/
-      domain/
-        models/
-        rules/
-      infrastructure/
-        database/
-        repositories/
-        backup/
-      stores/
+          PresentationViewer.tsx
+      pages/
+        MapPage.tsx
+        CluesPage.tsx
+        PresentationPage.tsx
+      data/
+        locations.json
+        clues.json
       hooks/
-      seeds/
-      assets/
+      types/
       utils/
-      tests/
+      App.tsx
 
-Separar:
+    public/
+      assets/
+        maps/
+        clues/
 
-- Componentes visuais.
-- Regras de negócio.
-- Persistência.
-- Estado da aplicação.
-- Modelos de domínio.
-- Dados da campanha.
+    referencias/
+      A_Ultima_Colheita_Mestre.pdf
+      A_Ultima_Colheita_Jogadores.pdf
 
-Evitar componentes excessivamente grandes.
+    .github/
+      workflows/
+        deploy.yml
 
-Evitar duplicação de regras.
+    SPEC.md
+    README.md
+    package.json
+    vite.config.ts
 
-Não utilizar any sem justificativa documentada.
+Preservar os arquivos existentes.
 
-Criar interfaces de repositório que permitam adicionar um backend futuramente.
+Não duplicar imagens desnecessariamente.
 
-## 26. Experiência de utilização
+Adaptar os caminhos dos assets conforme os nomes reais dos arquivos encontrados no repositório.
 
-Priorizar desktop, especialmente resoluções de 1366x768 e 1920x1080.
+Os PDFs de referência não deverão ser incluídos no diretório público da aplicação.
 
-Garantir funcionamento em tablets e dispositivos móveis.
+## 11. Modelo de dados
 
-Implementar:
+### 11.1 Localização
 
-- Feedback visual das ações.
-- Estados vazios.
-- Mensagens de erro.
-- Confirmações.
-- Tooltips.
-- Navegação por teclado.
-- Contraste adequado.
-- Atalhos configuráveis.
-- Busca global.
-- Salvamento automático.
+    {
+      "id": "oficina-elias",
+      "name": "Oficina do Elias",
+      "positions": {
+        "day": {
+          "x": 35,
+          "y": 62
+        },
+        "night": {
+          "x": 35,
+          "y": 62
+        }
+      },
+      "description": "",
+      "masterNotes": "",
+      "npcs": [],
+      "events": [],
+      "clueIds": ["P06"],
+      "secret": false
+    }
 
-Atalhos sugeridos:
+As coordenadas são apenas exemplos.
 
-- Ctrl+K: busca global.
-- Ctrl+Shift+D: rolagem de dados.
-- Ctrl+Shift+E: evento de terror.
-- Ctrl+Shift+M: mapas.
+Ajustar os valores conforme o posicionamento real dos estabelecimentos nas imagens existentes.
 
-Evitar interceptar atalhos quando o usuário estiver digitando em campos editáveis.
+### 11.2 Pista
 
-## 27. Testes
+    {
+      "id": "P06",
+      "title": "Registros da oficina",
+      "category": "Registros",
+      "image": "assets/clues/P06.png",
+      "locationIds": ["oficina-elias"],
+      "publicDescription": "",
+      "publicTranscript": "",
+      "masterNotes": "",
+      "discovery": {
+        "skill": "Investigação",
+        "difficulty": null,
+        "description": "",
+        "failureConsequence": ""
+      },
+      "relatedClueIds": []
+    }
 
-Criar testes unitários para:
+Os campos deverão ser preenchidos conforme os PDFs.
 
-- Motor de dados.
-- Cálculo de testes.
-- Aplicação de dano.
-- Recuperação de recursos.
-- Iniciativa.
-- Avanço de turnos.
-- Regeneração de criaturas.
-- Resolução de Enigma de Medo.
-- Medidores narrativos.
-- Sorteio de eventos.
-- Validação de importações.
-- Isolamento entre campanhas.
+O caminho da imagem deverá corresponder ao arquivo original existente.
 
-Criar testes de integração para persistência e gerenciamento das entidades.
+Não inventar DT, perícias ou informações narrativas.
 
-Criar testes E2E para:
+## 12. Persistência local
 
-1. Abrir a aplicação.
-2. Selecionar A Última Colheita.
-3. Editar um agente.
-4. Rolar um teste.
-5. Iniciar combate.
-6. Aplicar dano ao Ceifador.
-7. Avançar turno e validar regeneração.
-8. Resolver o Enigma de Medo.
-9. Validar desativação da regeneração.
-10. Sortear evento de terror.
-11. Alterar suspeita.
-12. Revelar uma evidência.
-13. Validar o modo apresentação.
-14. Exportar campanha.
-15. Importar campanha.
-16. Recarregar a página e validar persistência.
+Utilizar localStorage para armazenar:
 
-## 28. Critérios de aceite
+- Preferência de mapa diurno ou noturno.
+- Identificadores das pistas descobertas.
+- Preferências de visualização.
 
-A aplicação será considerada funcional quando:
+Não armazenar cópias das imagens no localStorage.
 
-- Todos os módulos implementados estiverem acessíveis pela navegação.
-- Os botões executarem ações reais.
-- Não existirem funcionalidades simuladas apresentadas como concluídas.
-- Os dados permanecerem salvos após recarregar a página.
-- A campanha inicial estiver disponível automaticamente.
-- Os cinco agentes puderem ser editados.
-- O boss possuir ficha funcional.
-- O combate permitir controle de turnos e recursos.
-- Os eventos de terror puderem ser sorteados.
-- Os medidores narrativos funcionarem.
-- Os mapas permitirem interação.
-- As evidências puderem ser reveladas.
-- O modo apresentação não exibir informações secretas na interface.
-- A campanha puder ser exportada e restaurada.
-- O build finalizar sem erros.
-- Os testes essenciais passarem.
-- O projeto puder ser publicado no GitHub Pages.
+Não implementar banco de dados.
 
-## 29. Estratégia de implementação
+## 13. GitHub Pages
 
-Antes de implementar:
+Configurar o projeto para publicação gratuita no GitHub Pages.
 
-1. Inspecionar o repositório atual.
-2. Identificar código e configurações existentes.
-3. Criar um plano de implementação.
-4. Registrar decisões arquiteturais.
-5. Criar um arquivo TASKS.md com as etapas e seus status.
+Utilizar:
 
-Implementar em fases:
+- Vite.
+- HashRouter.
+- Configuração correta da propriedade base.
+- Caminhos de assets compatíveis com subdiretórios.
 
-Fase 1 — Fundação:
+Utilizar import.meta.env.BASE_URL quando necessário.
 
-- Setup.
-- Arquitetura.
-- Design system.
-- Layout.
-- Navegação.
-- Banco local.
-- Campanhas.
-- Dashboard.
-- Seed inicial.
+Criar um workflow de publicação automática:
 
-Fase 2 — Fichas e dados:
+    .github/workflows/deploy.yml
 
-- Agentes.
-- NPCs.
-- Bestiário.
-- Motor de dados.
-- Inventário.
+O workflow deverá:
 
-Fase 3 — Combate:
+1. Realizar checkout do repositório.
+2. Configurar Node.js 22.
+3. Instalar dependências com npm ci.
+4. Executar validações de código.
+5. Executar testes.
+6. Executar npm run build.
+7. Publicar o diretório dist no GitHub Pages.
 
-- Iniciativa.
-- Turnos.
-- Condições.
-- Recursos.
-- Habilidades.
-- Enigmas de Medo.
+Documentar no README:
 
-Fase 4 — Controle narrativo:
+- Instalação das dependências.
+- Execução local.
+- Build de produção.
+- Configuração do GitHub Pages.
+- Publicação através do GitHub Actions.
 
-- Sessões.
-- Eventos de terror.
-- Medidores.
-- Cronograma.
-- Anotações.
+Não executar push ou publicação sem autorização explícita.
 
-Fase 5 — Investigação:
+## 14. Privacidade
 
-- Mapas.
+A aplicação será destinada exclusivamente ao mestre.
+
+Como o GitHub Pages utiliza hospedagem estática, as informações presentes nos arquivos publicados poderão ser acessadas por terceiros.
+
+O modo apresentação deverá impedir a exposição acidental de informações secretas na interface, mas não deverá ser tratado como mecanismo de segurança.
+
+Não publicar os PDFs completos como assets públicos.
+
+Não compartilhar o endereço da central do mestre com os jogadores.
+
+Caso seja necessário manter as informações realmente privadas, permitir executar a aplicação localmente.
+
+## 15. Responsividade
+
+Priorizar a utilização em computadores e notebooks.
+
+Garantir funcionamento adequado nas resoluções:
+
+- 1366x768.
+- 1920x1080.
+
+Adaptar a interface para tablets e dispositivos móveis.
+
+O mapa deverá continuar permitindo zoom e movimentação em telas menores.
+
+As imagens das pistas deverão permanecer legíveis e preservar sua proporção original.
+
+## 16. Funcionalidades fora do escopo
+
+Não implementar:
+
+- Sistema de combate.
+- Fichas de personagens.
+- Fichas de NPCs.
+- Fichas de criaturas.
+- Ficha do Espantalho.
+- Controle de PV, PE ou SAN.
+- Rolagem de dados.
+- Mecânica de medo.
+- Sistema de iniciativa.
+- Enigma de Medo.
+- Grid de combate.
 - Tokens.
-- Fog of war.
-- Evidências.
-- Quadro de investigação.
+- Cadastro de jogadores.
+- Inventário.
+- Gerenciamento de campanhas.
+- Gerenciamento de sessões.
+- Login.
+- Backend.
+- Banco de dados.
+- Chat.
+- Inteligência artificial.
+- Geração de imagens.
 
-Fase 6 — Finalização:
+Todas as informações e mecânicas de combate continuarão exclusivamente no PDF do mestre.
 
-- Modo apresentação.
-- Backup.
-- Importação.
-- Exportação.
-- Testes.
-- Documentação.
-- Deploy.
+## 17. Critérios de aceite
 
-Ao finalizar cada fase:
+A aplicação será considerada concluída quando:
 
-- Executar lint.
-- Executar typecheck.
+- Possuir somente as abas Mapa e Pistas.
+- Utilizar os mapas originais da campanha.
+- Permitir alternar entre dia e noite.
+- Permitir zoom e movimentação do mapa.
+- Possuir locais clicáveis.
+- Exibir as pistas relacionadas a cada local.
+- Apresentar as informações de investigação do PDF.
+- Disponibilizar todas as pistas existentes na galeria.
+- Permitir busca e filtragem.
+- Utilizar exclusivamente as imagens originais das pistas.
+- Permitir abrir as imagens em tela cheia.
+- Possuir modo apresentação sem informações secretas adicionais.
+- Permitir marcar pistas como descobertas.
+- Preservar o progresso após recarregar a página.
+- Possuir build funcional.
+- Estar preparada para publicação no GitHub Pages.
+- Não possuir funcionalidades relacionadas a combate.
+
+## 18. Ordem de implementação
+
+### Etapa 1 — Inspeção
+
+- Analisar o repositório.
+- Identificar os mapas existentes.
+- Identificar as imagens das pistas.
+- Consultar os PDFs.
+- Relacionar cada pista aos seus locais.
+- Identificar componentes reaproveitáveis.
+- Registrar assets ausentes.
+
+### Etapa 2 — Estrutura
+
+- Configurar ou adaptar o projeto.
+- Implementar identidade visual.
+- Criar navegação com duas abas.
+- Criar modelos de dados.
+
+### Etapa 3 — Mapa
+
+- Carregar imagens originais.
+- Implementar alternância entre dia e noite.
+- Implementar zoom e movimentação.
+- Configurar marcadores.
+- Implementar painel de locais.
+- Relacionar pistas aos estabelecimentos.
+
+### Etapa 4 — Pistas
+
+- Implementar galeria.
+- Implementar busca e filtros.
+- Implementar visualizador em tela cheia.
+- Implementar modo apresentação.
+- Implementar controle de descoberta.
+
+### Etapa 5 — Finalização
+
+- Validar informações com os PDFs.
+- Validar posicionamento dos marcadores.
+- Validar carregamento das imagens.
 - Executar testes.
 - Executar build.
-- Corrigir erros encontrados.
-- Atualizar TASKS.md.
+- Configurar GitHub Pages.
+- Documentar a aplicação.
 
-Não interromper a implementação apenas para apresentar um plano.
+## 19. Instruções finais para o agente
 
-Prosseguir autonomamente quando não existirem bloqueios relevantes.
+Comece inspecionando o repositório existente.
 
-Não excluir código existente sem necessidade.
+Reaproveite os componentes úteis do projeto anterior, caso existam.
 
-Não executar push ou publicar a aplicação sem autorização explícita.
+Remova da interface todas as funcionalidades que não pertencem ao novo escopo, sem excluir os materiais originais da campanha.
 
-## 30. Entregáveis
+Utilize exclusivamente as imagens já produzidas para o mapa e para as pistas.
 
-Entregar:
+Não gere, substitua ou redesenhe nenhuma imagem.
 
-- Código-fonte funcional.
-- README.md.
-- SPEC.md.
-- TASKS.md.
-- ARCHITECTURE.md.
-- ART_DIRECTION.md.
-- Configuração de GitHub Actions.
-- Testes automatizados.
-- Seed da campanha inicial.
-- Instruções de execução.
-- Instruções de backup.
-- Instruções de publicação.
+Não invente informações narrativas.
 
-Ao concluir, apresentar:
+Não adicione funcionalidades de combate.
+
+Não transforme a aplicação em um sistema completo de RPG.
+
+Todos os botões apresentados deverão funcionar.
+
+Não entregue apenas um protótipo visual.
+
+Execute a implementação, os testes e o build.
+
+Ao finalizar, informe:
 
 - Funcionalidades implementadas.
-- Funcionalidades pendentes.
-- Decisões técnicas.
-- Limitações conhecidas.
+- Imagens originais reaproveitadas.
+- Arquivos modificados.
+- Assets ausentes.
+- Informações pendentes.
 - Resultado dos testes.
 - Resultado do build.
-- Comandos para executar o projeto.
-
-Comece agora pela inspeção do repositório e implementação da Fase 1.
+- Comandos para execução local.
+- Procedimento de publicação no GitHub Pages.

@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
+  testMatch: "investigacao.spec.ts",
   use: {
     ...devices["Desktop Chrome"],
     channel: process.env.ORDO_BROWSER_CHANNEL || undefined,
