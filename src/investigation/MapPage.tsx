@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { MapPin, MonitorUp, Moon, Sun, X } from "lucide-react";
 import { ClueCard, type Discovery } from "./Clues";
+import { Interviews, PhotoCard, type OpenPhoto } from "./Supplement";
+import { photos } from "./extras";
 import {
   clues,
   locationById,
@@ -13,7 +15,10 @@ import { usePreference } from "./preferences";
 import { present } from "./Presentation";
 import { Surface } from "./Surface";
 
-export function MapPage(discovery: Discovery) {
+export function MapPage({
+  openPhoto,
+  ...discovery
+}: Discovery & { openPhoto: OpenPhoto }) {
   const [period, setPeriod] = usePreference<Period>("mapa", "dia", (value) =>
     value === "noite" ? value : "dia",
   );
@@ -157,13 +162,7 @@ export function MapPage(discovery: Discovery) {
             {!place.point && (
               <p className="subtle">Local sem indicação na ilustração.</p>
             )}
-            {place.npcs && (
-              <p className="location-npcs">
-                <strong>NPCs do cadastro</strong>
-                <br />
-                {place.npcs.join(", ")}
-              </p>
-            )}
+            <Interviews place={place.id} {...discovery} />
             <h3>Pistas no local</h3>
             {clues.some((clue) => clue.locations.includes(place.id)) ? (
               clues
@@ -174,10 +173,11 @@ export function MapPage(discovery: Discovery) {
             ) : (
               <p className="subtle">Sem pistas cadastradas neste local.</p>
             )}
-            <p className="source-note">
-              Locais de descoberta do cadastro anterior. Testes e notas do PDF
-              aguardam conferência.
-            </p>
+            {photos
+              .filter((photo) => photo.location === place.id)
+              .map((photo) => (
+                <PhotoCard key={photo.id} photo={photo} open={openPhoto} />
+              ))}
           </aside>
         ) : (
           <aside

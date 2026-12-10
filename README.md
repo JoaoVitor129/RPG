@@ -1,6 +1,6 @@
 # A Última Colheita · Central do Mestre
 
-Ferramenta estática para consultar Santa Aurora e apresentar as 14 evidências originais da campanha. A interface tem duas abas, **Mapa** e **Pistas**.
+Ferramenta estática para consultar Santa Aurora e apresentar as 14 evidências originais da campanha. A interface tem três abas, **Mapa**, **Pistas** e **Fotos**.
 
 ## Executar
 
@@ -22,6 +22,8 @@ npm run preview
 
 - Em **Mapa**, alterne entre dia e noite, aproxime e arraste a ilustração original. Selecione um dos dez locais numerados. **Outros locais** reúne os registros sem ponto confirmado na ilustração.
 - Em **Pistas**, busque pelo nome ou código P01 a P14. O filtro de descoberta usa o mesmo progresso do mapa. **Redefinir descobertas** pede confirmação.
+- Consulte as conversas com NPCs pelo local no **Mapa** ou pela seção **Consultar NPCs e testes** em **Pistas**. Cada conversa traz abordagem, teste, DT sugerida, sucesso, falha e atalhos às pistas relacionadas.
+- Em **Fotos**, abra e apresente as cinco plantas e a imagem do espantalho. Cada imagem também está disponível no painel do local correspondente.
 - Abra uma evidência para vê-la em fundo preto. Use os controles de zoom, reposicione a imagem ampliada e feche com Esc. **Apresentar aos jogadores** abre uma janela que exibe apenas o arquivo enviado. Use o botão de monitor riscado para apagar essa janela. A apresentação do mapa pede confirmação, pois a legenda impressa faz parte da imagem.
 - O progresso de descoberta e o período do mapa ficam no localStorage deste navegador. O histórico da antiga aplicação continua no IndexedDB, fora do fluxo da nova interface. A lista nova começa a partir das descobertas registradas nesta versão.
 

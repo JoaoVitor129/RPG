@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Maximize, MonitorUp, Search, X } from "lucide-react";
 import { clueImage, clues, locationNames, places, type Clue } from "./data";
-import { present } from "./Presentation";
+import { present, visualImage } from "./Presentation";
 import { Surface } from "./Surface";
+import { Interviews } from "./Supplement";
 
 export type Discovery = {
   found: string[];
@@ -114,6 +115,10 @@ export function Gallery(props: Discovery & { emptyProgress: () => void }) {
           Redefinir descobertas
         </button>
       </header>
+      <details className="interview-catalog">
+        <summary>Consultar NPCs e testes</summary>
+        <Interviews {...props} />
+      </details>
       <div className="clue-filters" aria-label="Filtros das pistas">
         <label className="search-field">
           <span>Buscar</span>
@@ -199,9 +204,18 @@ export function Gallery(props: Discovery & { emptyProgress: () => void }) {
   );
 }
 
-export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
+export function ClueViewer({
+  clue,
+  close,
+}: {
+  clue: Pick<Clue, "id" | "title">;
+  close: () => void;
+}) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
+  const photo = clue.id.startsWith("foto-");
+  const fullscreenLabel = photo ? "Tela cheia da foto" : "Tela cheia da pista";
+  const closeLabel = photo ? "Fechar foto" : "Fechar pista";
   useEffect(() => {
     const dialog = dialogue.current;
     dialog?.showModal();
@@ -211,7 +225,7 @@ export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
     <dialog
       ref={dialogue}
       className="clue-viewer"
-      aria-label={"Visualizador " + clue.id}
+      aria-label={"Visualizador " + (photo ? clue.title : clue.id)}
       onCancel={(event) => {
         event.preventDefault();
         close();
@@ -219,7 +233,7 @@ export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
     >
       <div className="viewer-layout">
         <header className="viewer-toolbar">
-          <span className="case-id">{clue.id}</span>
+          <span className="case-id">{photo ? "Foto" : clue.id}</span>
           <button
             type="button"
             className="primary"
@@ -236,8 +250,8 @@ export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
           <button
             type="button"
             className="icon-action"
-            aria-label="Tela cheia da pista"
-            title="Tela cheia da pista"
+            aria-label={fullscreenLabel}
+            title={fullscreenLabel}
             onClick={() => {
               if (document.fullscreenElement)
                 void document.exitFullscreen().catch(() => {});
@@ -256,8 +270,8 @@ export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
           <button
             type="button"
             className="icon-action"
-            aria-label="Fechar pista"
-            title="Fechar pista"
+            aria-label={closeLabel}
+            title={closeLabel}
             onClick={close}
           >
             <X size={21} />
@@ -268,7 +282,7 @@ export function ClueViewer({ clue, close }: { clue: Clue; close: () => void }) {
             {message}
           </p>
         )}
-        <Surface src={clueImage(clue.id)} alt={clue.title} />
+        <Surface src={visualImage(clue.id)} alt={clue.title} />
       </div>
     </dialog>
   );

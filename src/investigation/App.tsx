@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Camera,
   Fingerprint,
   Map as MapIcon,
   Maximize,
@@ -16,6 +17,7 @@ import {
 import { ClueViewer, Gallery } from "./Clues";
 import { type Clue, clues } from "./data";
 import { MapPage } from "./MapPage";
+import { Photos } from "./Supplement";
 import { present, Presentation } from "./Presentation";
 import { usePreference } from "./preferences";
 
@@ -33,7 +35,10 @@ function Master() {
         ? clues.filter((clue) => value.includes(clue.id)).map((clue) => clue.id)
         : [],
   );
-  const [activeClue, setActiveClue] = useState<Clue | null>(null);
+  const [activeClue, setActiveClue] = useState<Pick<
+    Clue,
+    "id" | "title"
+  > | null>(null);
   const [message, setMessage] = useState("");
   const props = {
     found,
@@ -76,6 +81,9 @@ function Master() {
             </NavLink>
             <NavLink to="/pistas">
               <Fingerprint size={17} /> Pistas
+            </NavLink>
+            <NavLink to="/fotos">
+              <Camera size={17} /> Fotos
             </NavLink>
           </nav>
           <div className="header-actions">
@@ -123,7 +131,10 @@ function Master() {
       )}
       <main>
         <Routes>
-          <Route path="/mapa" element={<MapPage {...props} />} />
+          <Route
+            path="/mapa"
+            element={<MapPage {...props} openPhoto={setActiveClue} />}
+          />
           <Route
             path="/pistas"
             element={<Gallery {...props} emptyProgress={() => setFound([])} />}
@@ -132,6 +143,7 @@ function Master() {
             path="/evidencias"
             element={<Navigate to="/pistas" replace />}
           />
+          <Route path="/fotos" element={<Photos open={setActiveClue} />} />
           <Route path="*" element={<Navigate to="/mapa" replace />} />
         </Routes>
       </main>

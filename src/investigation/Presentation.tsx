@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
 import { clueImage, clues, mapImage, mapTitle } from "./data";
+import { photoImage, photos } from "./extras";
 
 const channelName = "ultima-colheita.apresentacao";
 const windowName = "ultima-colheita-jogadores";
 let playerWindow: Window | null = null;
+
+export function visualImage(id: string) {
+  if (id === "dia" || id === "noite") return mapImage(id);
+  return photos.some((photo) => photo.id === id)
+    ? photoImage(id)
+    : clueImage(id);
+}
 
 function validImage(value: unknown): value is string {
   return (
     typeof value === "string" &&
     (value === "dia" ||
       value === "noite" ||
-      clues.some((clue) => clue.id === value))
+      clues.some((clue) => clue.id === value) ||
+      photos.some((photo) => photo.id === value))
   );
 }
 
@@ -78,16 +87,13 @@ export function Presentation() {
     };
   }, []);
   const isMap = image === "dia" || image === "noite";
-  const title = isMap ? mapTitle(image) : "Evidência " + image;
+  const title = isMap
+    ? mapTitle(image)
+    : (photos.find((photo) => photo.id === image)?.title ??
+      "Evidência " + image);
   return (
     <main className="player-screen" aria-label="Apresentação">
-      {image && (
-        <img
-          key={image}
-          src={isMap ? mapImage(image) : clueImage(image)}
-          alt={title}
-        />
-      )}
+      {image && <img key={image} src={visualImage(image)} alt={title} />}
     </main>
   );
 }

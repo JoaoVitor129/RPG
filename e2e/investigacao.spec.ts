@@ -1,5 +1,53 @@
 import { expect, test } from "@playwright/test";
 
+test("consulta a conversa de Sebastião e abre a pista indicada", async ({
+  page,
+}) => {
+  await page.goto("/#/mapa");
+  await page
+    .getByRole("button", { name: "Casa de Sebastião", exact: true })
+    .click();
+  const panel = page.getByRole("complementary", { name: "Casa de Sebastião" });
+  await panel.locator("summary").click();
+  await expect(panel.getByText("Diplomacia · DT 15")).toBeVisible();
+  await expect(panel.getByText("Falha", { exact: true })).toBeVisible();
+  await panel
+    .getByRole("button", { name: "P12 · Manuscrito ocultista" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Visualizador P12" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel.getByText("Falha", { exact: true })).toBeVisible();
+});
+
+test("apresenta uma das seis fotos sem mostrar a galeria na janela dos jogadores", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/#/fotos");
+  await expect(page.getByRole("article")).toHaveCount(6);
+  for (const img of await page.locator("article img").all()) {
+    await img.scrollIntoViewIfNeeded();
+    expect(
+      await img.evaluate(async (node: HTMLImageElement) => {
+        await node.decode();
+        return node.naturalWidth;
+      }),
+    ).toBeGreaterThan(0);
+  }
+  await page
+    .getByRole("button", { name: "Abrir foto de Espantalho sob a lua cheia" })
+    .click();
+  const popup = context.waitForEvent("page");
+  await page.getByRole("button", { name: "Apresentar aos jogadores" }).click();
+  const player = await popup;
+  await expect(
+    player.getByRole("img", { name: "Espantalho sob a lua cheia" }),
+  ).toBeVisible();
+  await expect(player.getByRole("navigation")).toHaveCount(0);
+});
+
 test("abre no mapa e consulta a oficina preservando enquadramento e horário", async ({
   page,
 }) => {
@@ -7,7 +55,7 @@ test("abre no mapa e consulta a oficina preservando enquadramento e horário", a
   await expect(page).toHaveURL(/#\/mapa$/);
   await expect(
     page.getByRole("navigation", { name: "Abas principais" }).getByRole("link"),
-  ).toHaveCount(2);
+  ).toHaveCount(3);
   await page
     .getByRole("button", { name: "Oficina do Elias", exact: true })
     .click();

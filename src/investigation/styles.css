@@ -1,5 +1,49 @@
 @import "tailwindcss";
 
+.interview-catalog {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+.interviews {
+  display: grid;
+  gap: 7px;
+}
+.interview-catalog .interviews {
+  margin-top: 9px;
+}
+.interviews details {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.interviews summary span {
+  display: block;
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+.interview-body {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  font-size: 0.87rem;
+}
+.interview-body button {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-align: left;
+  padding-block: 4px;
+}
+.photo-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+.photo-thumb img {
+  height: 100%;
+}
+
 :root {
   color-scheme: dark;
   --canvas: #121214;

@@ -4,7 +4,6 @@ export type Place = {
   id: string;
   name: string;
   point?: Point;
-  npcs?: string[];
 };
 export type Clue = {
   id: string;
@@ -19,26 +18,22 @@ export const places: Place[] = [
     id: "prefeitura",
     name: "Prefeitura (Casa Valença)",
     point: { x: 57.6, y: 39.8 },
-    npcs: ["Antônio Valença"],
   },
   {
     id: "delegacia",
     name: "Delegacia",
     point: { x: 63, y: 51.1 },
-    npcs: ["Delegado Ferreira"],
   },
   {
     id: "lanchonete",
     name: "Lanchonete Boa Safra",
     point: { x: 43.6, y: 43.9 },
-    npcs: ["Dona Marta"],
   },
   { id: "pousada", name: "Pousada Primavera", point: { x: 51.6, y: 64.7 } },
   {
     id: "oficina",
     name: "Oficina do Elias",
     point: { x: 67.5, y: 62.8 },
-    npcs: ["Elias"],
   },
   { id: "capela", name: "Capela de Santa Aurora", point: { x: 47.3, y: 29.7 } },
   { id: "armazem", name: "Armazém Ribeiro", point: { x: 43.1, y: 53.5 } },
@@ -47,7 +42,6 @@ export const places: Place[] = [
     id: "sebastiao",
     name: "Casa de Sebastião",
     point: { x: 91.4, y: 48.9 },
-    npcs: ["Sebastião"],
   },
   { id: "entrada", name: "Entrada da cidade" },
   { id: "cemiterio", name: "Cemitério" },
