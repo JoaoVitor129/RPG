@@ -38,7 +38,6 @@ export const modules = [
     label: "Combate",
     icon: Swords,
     group: "Operações",
-    later: "Fase 3",
   },
   { path: "/mapas", label: "Mapas", icon: Map, group: "Operações" },
   {

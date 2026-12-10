@@ -8,7 +8,13 @@ import {
 } from "../domain/campaign";
 import { harvest } from "../seeds/harvest";
 
+export type PublicMedia = {
+  id: string;
+  image: string | null;
+  document: import("../domain/evidence").EvidenceDocument | null;
+};
 export class OrdoDatabase extends Dexie {
+  publicMedia!: EntityTable<PublicMedia, "id">;
   campaigns!: EntityTable<Campaign, "id">;
   metadata!: EntityTable<{ key: string }, "key">;
   constructor(name = "ordo-central") {
@@ -23,6 +29,16 @@ export class OrdoDatabase extends Dexie {
         const table = transaction.table<Campaign, string>("campaigns");
         const values = await table.toArray();
         await table.bulkPut(values.map(upgradeLegacyCampaign));
+      });
+    this.version(3)
+      .stores({
+        campaigns: "id, status, createdAt",
+        metadata: "key",
+        publicMedia: "id",
+      })
+      .upgrade(async (transaction) => {
+        const table = transaction.table<Campaign, string>("campaigns");
+        await table.bulkPut((await table.toArray()).map(upgradeLegacyCampaign));
       });
   }
 }
@@ -83,7 +99,8 @@ export class IndexedCampaignRepository implements CampaignRepository {
   }
 }
 
-export const repository = new IndexedCampaignRepository(new OrdoDatabase());
+export const database = new OrdoDatabase();
+export const repository = new IndexedCampaignRepository(database);
 
 export function copyCampaign(
   campaign: Campaign,

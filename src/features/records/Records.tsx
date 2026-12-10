@@ -1,19 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  CircleDot,
-  Eye,
-  EyeOff,
-  MapPin,
-  MonitorUp,
-  Printer,
-} from "lucide-react";
+import { CircleDot, MapPin } from "lucide-react";
 import type { Module } from "../../components/layout/modules";
 import { Button } from "../../components/ui/button";
-import { Dialog } from "../../components/ui/dialog";
 import { type Campaign } from "../../domain/campaign";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
-import { evidenceSlide, publish } from "../presentation/channel";
+import { publish } from "../presentation/channel";
+import { ResetCampaign } from "../campaigns/ResetCampaign";
 import { downloadCampaign } from "../campaigns/Campaigns";
 import { NoteForm } from "../dashboard/Dashboard";
 
@@ -29,15 +22,7 @@ export function Records({ module }: { module: Module }) {
           <h1>{module.label}</h1>
         </div>
       </header>
-      {module.later ? (
-        <div className="empty panel">
-          <module.icon size={26} />
-          <h2>Programado para a {module.later.toLowerCase()}</h2>
-          <Button asChild>
-            <Link to="/">Voltar ao dashboard</Link>
-          </Button>
-        </div>
-      ) : campaign ? (
+      {campaign ? (
         <RecordsBody key={campaign.id} path={module.path} campaign={campaign} />
       ) : (
         <div className="empty panel">
@@ -54,7 +39,6 @@ export function Records({ module }: { module: Module }) {
 function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
   const { update, feedback } = useWorkspace();
   const [location, setLocation] = useState<Campaign["locations"][number]>();
-  const [expanded, setExpanded] = useState<Campaign["evidence"][number]>();
   const [noteQuery, setNoteQuery] = useState("");
   const heading = (text: string) => <h2>{text}</h2>;
   switch (path) {
@@ -163,83 +147,6 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
       ) : (
         <p className="empty">Nenhuma revelação cadastrada.</p>
       );
-    case "/evidencias":
-      return (
-        <>
-          <div className="record-grid">
-            {campaign.evidence.map((evidence) => (
-              <article className="panel panel-section" key={evidence.id}>
-                <span className="eyebrow">
-                  {evidence.type} ·{" "}
-                  {evidence.revealed ? "Revelada" : "Pendente"}
-                </span>
-                {heading(evidence.title)}
-                <p>{evidence.publicText}</p>
-                <details>
-                  <summary>Informações secretas</summary>
-                  <p>{evidence.secret}</p>
-                </details>
-                <div className="actions">
-                  <Button
-                    onClick={() => {
-                      safe(
-                        update(
-                          campaign.id,
-                          (current) => ({
-                            evidence: current.evidence.map((item) =>
-                              item.id === evidence.id
-                                ? { ...item, revealed: !item.revealed }
-                                : item,
-                            ),
-                          }),
-                          evidence.revealed
-                            ? "Evidência ocultada."
-                            : "Evidência revelada.",
-                        ).then(() => {
-                          if (evidence.revealed) publish({ kind: "black" });
-                        }),
-                      );
-                    }}
-                  >
-                    {evidence.revealed ? (
-                      <EyeOff size={15} />
-                    ) : (
-                      <Eye size={15} />
-                    )}
-                    {evidence.revealed ? "Ocultar" : "Revelar"}
-                  </Button>
-                  <Button
-                    disabled={!evidence.revealed}
-                    onClick={() => {
-                      publish(evidenceSlide(evidence));
-                      feedback("Evidência enviada à apresentação.");
-                    }}
-                  >
-                    <MonitorUp size={15} /> Exibir
-                  </Button>
-                  <Button
-                    disabled={!evidence.revealed}
-                    onClick={() => setExpanded(evidence)}
-                  >
-                    Ampliar
-                  </Button>
-                </div>
-              </article>
-            ))}
-          </div>
-          {!campaign.evidence.length && (
-            <p className="empty">Nenhuma evidência cadastrada.</p>
-          )}
-          {expanded && (
-            <Dialog title={expanded.title} close={() => setExpanded(undefined)}>
-              <p>{expanded.publicText}</p>
-              <Button className="print-button" onClick={() => window.print()}>
-                <Printer size={16} /> Imprimir
-              </Button>
-            </Dialog>
-          )}
-        </>
-      );
     case "/anotacoes":
       return (
         <div className="dashboard-grid">
@@ -293,6 +200,7 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
             <Button asChild>
               <Link to="/campanhas">Importar ou gerenciar</Link>
             </Button>
+            <ResetCampaign campaign={campaign} />
             <Button
               onClick={() => {
                 publish({ kind: "black" });

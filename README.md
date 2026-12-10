@@ -1,6 +1,6 @@
 # Ordo — Central do Mestre
 
-Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.2 entrega a Fase 2 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
+Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.3 entrega a Fase 3 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
 
 ## Executar
 
@@ -22,6 +22,17 @@ Abra a URL Local informada pelo Vite. A aplicação usa IndexedDB no perfil do n
 - Em **Agentes**, edite a ficha, cadastre perícias, aplique dano e recuperação e role testes. Campos vazios indicam valores a definir pela mesa.
 - Em **NPCs**, relacione os registros a locais, sessões, evidências e outros NPCs. Em **Bestiário**, edite ações, passivas e resistências e configure o que o Enigma de Medo desativa.
 - Em **Inventário**, atribua itens aos agentes, ajuste quantidades e controle o estoque do grupo. Em **Dados**, filtre o histórico por sessão e envie resultados públicos à apresentação.
+- Em **Combate**, prepare o encontro, adicione os participantes, role ou edite a iniciativa e inicie os turnos. Use **Exibir iniciativa** para projetar a ordem sem as fichas dos participantes.
+- Em **Evidências**, diferencie descoberta de revelação. Vincule registros a locais, NPCs e sessões, anexe imagens ou documentos e imprima a prévia pública. Use **Incluir imagem e documento ao apresentar** para enviar também os arquivos.
+- Para testar novamente, use **Resetar campanha** em Configurações ou na linha da campanha. A confirmação reinicia o relógio, os medidores e o progresso das evidências, restaura os recursos e limpa condições, combates e históricos. O preparo escrito, as fichas, os vínculos e o inventário são preservados.
+
+## Conduzir um combate
+
+Cada participante recebe uma cópia da ficha de origem. Empates de iniciativa seguem a ordem de entrada. Uma alteração de iniciativa pode reorganizar quem ainda vai agir na rodada. A opção **Voltar turno** restaura a situação anterior à última mudança de turno, inclusive os efeitos automáticos. O histórico de desfazer guarda as últimas 30 alterações.
+
+As habilidades podem registrar um acontecimento, alterar um recurso ou aplicar uma condição no início ou fim do turno. O efeito automático atua sobre quem tem a habilidade e fica suspenso com PV igual a zero. Na ativação manual, o mestre escolhe o alvo. Condições com duração são contadas no fim do turno de quem as recebeu. Condições aplicadas durante o próprio turno começam a contar no próximo.
+
+O Ceifador recupera 15 PV no início do turno enquanto o Enigma estiver ativo. O mestre pode ajustar os valores de combate manualmente. Ao encerrar, pode levar o saldo de recursos e as condições permanentes dos agentes de volta às fichas.
 
 ## Regras configuráveis
 
@@ -29,7 +40,7 @@ O teste de perícia usa o maior d20 entre tantos dados quanto o atributo. Com at
 
 ## Backup de campanha
 
-Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, histórico e imagens. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups da Fase 1 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
+Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, histórico, imagens e anexos. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups das Fases 1 e 2 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
 
 ## Verificar
 
@@ -50,4 +61,4 @@ Quando a publicação for autorizada, coloque o código em um repositório GitHu
 
 ## Escopo e referências
 
-A Fase 2 inclui fichas, NPCs, bestiário, inventário e dados. Iniciativa, turnos e aplicação automática de passivas durante combate pertencem à Fase 3. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.
+A Fase 3 inclui o combate e antecipa parte do gerenciamento de evidências. Os mapas Konva e o quadro visual de investigação seguem no planejamento. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.

@@ -9,7 +9,17 @@ import { Records } from "../features/records/Records";
 const Presentation = lazy(
   () => import("../features/presentation/Presentation"),
 );
-const phaseTwo = {
+const screens = {
+  "/combate": lazy(() =>
+    import("../features/combat/CombatPage").then((module) => ({
+      default: module.CombatPage,
+    })),
+  ),
+  "/evidencias": lazy(() =>
+    import("../features/evidence/EvidencePage").then((module) => ({
+      default: module.EvidencePage,
+    })),
+  ),
   "/agentes": lazy(() =>
     import("../features/agents/Agents").then((module) => ({
       default: module.Agents,
@@ -56,7 +66,7 @@ export function App() {
             (module) => module.path !== "/" && module.path !== "/campanhas",
           )
           .map((module) => {
-            const Screen = phaseTwo[module.path as keyof typeof phaseTwo];
+            const Screen = screens[module.path as keyof typeof screens];
             return (
               <Route
                 path={module.path}

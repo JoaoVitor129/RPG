@@ -1,0 +1,152 @@
+.battle-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.72fr) minmax(0, 1.28fr);
+  gap: 14px;
+  align-items: start;
+}
+.battle-banner {
+  border-color: #51333d;
+  background: linear-gradient(115deg, #211923, #17171c 66%);
+}
+.battle-banner h2 {
+  font-size: 1.35rem;
+}
+.turn-banner {
+  font-size: 0.95rem;
+  color: #d0c0d0;
+}
+.turn-banner strong {
+  color: #ffdadd;
+}
+.battle-controls {
+  gap: 7px;
+}
+.initiative-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 5px;
+}
+.initiative-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid #38303a;
+  border-radius: 7px;
+  padding: 4px;
+}
+.initiative-list li.active-turn {
+  background: #2e1c28;
+  border-color: #74505b;
+}
+.initiative-list .button-icon {
+  min-height: 32px;
+  width: 34px;
+}
+.initiative-name {
+  text-align: left;
+  padding: 5px 6px;
+  line-height: 1.25;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.initiative-name:hover,
+.initiative-name[aria-pressed="true"] {
+  background: #3b2a36;
+}
+.initiative-name strong {
+  display: block;
+  font-size: 0.85rem;
+}
+.initiative-name small {
+  display: block;
+  font-size: 0.7rem;
+  color: #bcb0bf;
+  margin-top: 3px;
+}
+.combat-participant .sheet-heading {
+  flex-basis: 0;
+}
+.combat-participant .sheet-header > .button {
+  margin-left: auto;
+}
+.combat-participant .ability-list li .actions {
+  margin-top: 6px;
+}
+.combat-archive {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+}
+.combat-archive > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.combat-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.combat-conditions li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ecc7d0;
+  border: 1px solid #66444e;
+  border-radius: 5px;
+  background: #301e2a;
+  font-size: 0.77rem;
+  padding: 3px 5px;
+}
+.combat-conditions button {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+}
+.combat-conditions button:hover {
+  background: #4a2935;
+}
+.combat-log {
+  max-height: 390px;
+  overflow-y: auto;
+}
+.combat-log summary {
+  font-size: 0.84rem;
+}
+.combat-log .dice-result {
+  margin-top: 6px;
+}
+.projected-initiative ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.projected-initiative li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #483b47;
+  padding: 10px 8px;
+}
+.projected-initiative li[aria-current="step"] {
+  background: #482733;
+  color: #ffe2e4;
+  border-radius: 5px;
+}
+
+@media (max-width: 780px) {
+  .battle-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .battle-controls .button,
+  .initiative-list .button-icon {
+    min-height: 39px;
+  }
+}

@@ -12,20 +12,15 @@ import {
   text,
 } from "./sheets";
 import { rollEntrySchema } from "./dice";
+import { combatSchema } from "./combat";
+import { evidenceSchema } from "./evidence";
+export type { Evidence } from "./evidence";
 
 const session = z.object({
   id,
   title: name,
   summary: text,
   objectives: z.array(text),
-});
-const evidence = z.object({
-  id,
-  title: name,
-  type: text,
-  publicText: text,
-  secret: text,
-  revealed: z.boolean(),
 });
 const stage = z.object({ name, consequence: text.default("") });
 const meter = z
@@ -65,22 +60,31 @@ export const campaignSchema = z
     sessions: z.array(session),
     agents: z.array(agentSchema),
     npcs: z.array(npcSchema),
-    evidence: z.array(evidence),
+    evidence: z.array(evidenceSchema),
     creatures: z.array(creatureSchema),
     items: z.array(itemSchema).default([]),
     rolls: z.array(rollEntrySchema).default([]),
+    combats: z.array(combatSchema).default([]),
     locations: z.array(location),
     meters: z.array(meter),
     events: z.array(text),
     eventTable: name.default("Eventos de terror"),
     timeline: z.array(z.object({ day: count.min(1), title: name })),
-    revelations: z.array(
-      z.object({ title: name, sources: z.array(text).min(3) }),
-    ),
+    revelations: z.array(z.object({ title: name, sources: z.array(text) })),
     notes: z.array(z.object({ id, body: text, at: text })),
     activity: z.array(z.object({ body: text, at: text })),
   })
   .superRefine((campaign, context) => {
+    if (
+      campaign.combats.filter((item) => item.frame.status !== "ended").length >
+      1
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["combats"],
+        message: "Uma campanha só pode ter um combate aberto.",
+      });
+    }
     const groups = [
       "sessions",
       "agents",
@@ -89,6 +93,7 @@ export const campaignSchema = z
       "creatures",
       "items",
       "rolls",
+      "combats",
       "locations",
       "meters",
       "notes",
@@ -124,11 +129,11 @@ export const campaignSchema = z
 
 export type Campaign = z.infer<typeof campaignSchema>;
 export type Meter = Campaign["meters"][number];
-export type Evidence = Campaign["evidence"][number];
+
 export const periods = ["Manhã", "Tarde", "Noite", "Madrugada"];
 export const campaignEnvelope = z.object({
   format: z.literal("ordo-campaign"),
-  version: z.union([z.literal(1), z.literal(2)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   campaign: z.unknown(),
 });
 export const makeId = () => crypto.randomUUID();
@@ -158,6 +163,7 @@ export function blankCampaign(): Campaign {
     creatures: [],
     items: [],
     rolls: [],
+    combats: [],
     locations: [],
     meters: [],
     events: [],
@@ -199,14 +205,14 @@ export function parseCampaign(
   upgradeLegacy = (entry: unknown) => campaignSchema.parse(entry),
 ): Campaign {
   const envelope = campaignEnvelope.parse(JSON.parse(file));
-  return envelope.version === 1
+  return envelope.version < 3
     ? upgradeLegacy(envelope.campaign)
     : campaignSchema.parse(envelope.campaign);
 }
 
 export function serializeCampaign(campaign: Campaign): string {
   return JSON.stringify(
-    { format: "ordo-campaign", version: 2, campaign },
+    { format: "ordo-campaign", version: 3, campaign },
     null,
     2,
   );

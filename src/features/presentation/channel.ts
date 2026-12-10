@@ -1,6 +1,8 @@
 import { z } from "zod";
-import type { Evidence } from "../../domain/campaign";
+import type { Evidence } from "../../domain/evidence";
 import type { RollEntry } from "../../domain/dice";
+import { orderedParticipants, type Combat } from "../../domain/combat";
+import { database } from "../../infrastructure/database";
 
 const publicSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("black") }),
@@ -14,6 +16,23 @@ const publicSchema = z.discriminatedUnion("kind", [
     kind: z.literal("evidence"),
     title: z.string(),
     body: z.string(),
+    campaignId: z.string().optional(),
+    evidenceId: z.string().optional(),
+    mediaId: z.string().optional(),
+  }),
+  z.object({
+    kind: z.literal("initiative"),
+    campaignId: z.string(),
+    combatId: z.string(),
+    title: z.string(),
+    round: z.number().int().nonnegative(),
+    participants: z.array(
+      z.object({
+        name: z.string(),
+        value: z.number().int().nullable(),
+        active: z.boolean(),
+      }),
+    ),
   }),
 ]);
 export type PublicSlide = z.infer<typeof publicSchema>;
@@ -30,17 +49,96 @@ export function readSlide(
   }
 }
 export function publish(slide: PublicSlide) {
+  const previous = readSlide();
   const serialized = JSON.stringify(publicSchema.parse(slide));
   localStorage.setItem(storageKey, serialized);
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(channelName);
-  channel.postMessage(serialized);
-  channel.close();
+  if (
+    previous.kind === "evidence" &&
+    previous.mediaId &&
+    (slide.kind !== "evidence" || slide.mediaId !== previous.mediaId)
+  ) {
+    void database.publicMedia.delete(previous.mediaId).catch(() => undefined);
+  }
+  if (typeof BroadcastChannel !== "undefined") {
+    const channel = new BroadcastChannel(channelName);
+    channel.postMessage(serialized);
+    channel.close();
+  }
 }
 export function evidenceSlide(evidence: Evidence): PublicSlide {
   return evidence.revealed
     ? { kind: "evidence", title: evidence.title, body: evidence.publicText }
     : { kind: "black" };
+}
+export async function publishEvidence(campaignId: string, evidenceId: string) {
+  const evidence = (await database.campaigns.get(campaignId))?.evidence.find(
+    (item) => item.id === evidenceId,
+  );
+  if (!evidence?.revealed)
+    throw new Error("Revele a evidência antes de apresentar.");
+  const mediaId =
+    evidence.shareMedia && (evidence.image || evidence.document)
+      ? crypto.randomUUID()
+      : undefined;
+  if (mediaId)
+    await database.publicMedia.put({
+      id: mediaId,
+      image: evidence.image,
+      document: evidence.document,
+    });
+  try {
+    publish({
+      kind: "evidence",
+      title: evidence.title,
+      body: evidence.publicText,
+      campaignId,
+      evidenceId: evidence.id,
+      mediaId,
+    });
+  } catch (error) {
+    if (mediaId) await database.publicMedia.delete(mediaId);
+    throw error;
+  }
+}
+export function clearEvidenceSlide(campaignId: string, evidenceId: string) {
+  const slide = readSlide();
+  if (
+    slide.kind === "evidence" &&
+    (!slide.evidenceId ||
+      (slide.evidenceId === evidenceId && slide.campaignId === campaignId))
+  )
+    publish({ kind: "black" });
+}
+export function initiativeSlide(
+  campaignId: string,
+  combat: Combat,
+): PublicSlide {
+  return {
+    kind: "initiative",
+    campaignId,
+    combatId: combat.id,
+    title: combat.title,
+    round: combat.frame.round,
+    participants: orderedParticipants(combat.frame).map((actor) => ({
+      name: actor.name,
+      value: actor.initiative,
+      active: combat.frame.activeId === actor.id,
+    })),
+  };
+}
+export function synchronizeInitiative(campaignId: string, combat: Combat) {
+  const slide = readSlide();
+  if (
+    slide.kind !== "initiative" ||
+    slide.campaignId !== campaignId ||
+    slide.combatId !== combat.id
+  )
+    return;
+  publish(
+    combat.frame.status === "ended"
+      ? { kind: "black" }
+      : initiativeSlide(campaignId, combat),
+  );
 }
 export function rollSlide(roll: RollEntry): PublicSlide | null {
   if (roll.secret) return null;

@@ -107,3 +107,43 @@ it("restaura JSON antigo com a ficha revisada e transporta o inventário em JSON
     ).items,
   ).toEqual([item]);
 });
+
+it("migra o banco da Fase 2 sem perder a visibilidade já definida da evidência", async () => {
+  const name = "ordo-phase-two-" + makeId();
+  const previous = new Dexie(name);
+  previous
+    .version(2)
+    .stores({ campaigns: "id, status, createdAt", metadata: "key" });
+  const records = harvest.evidence.map(
+    ({ id, title, type, publicText, secret }) => ({
+      id,
+      title,
+      type,
+      publicText,
+      secret,
+      revealed: id === "cartazes",
+    }),
+  );
+  const { combats, ...campaign } = harvest;
+  expect(combats).toEqual([]);
+  await previous.table("campaigns").add({ ...campaign, evidence: records });
+  await previous.table("metadata").add({ key: "harvest-v1" });
+  previous.close();
+  const db = new OrdoDatabase(name);
+  try {
+    const repository = new IndexedCampaignRepository(db);
+    await repository.initialize();
+    const [migrated] = await repository.list();
+    expect(migrated.evidence[0]).toMatchObject({
+      revealed: true,
+      discovered: true,
+      locationId: "local-1",
+      sessionId: "sessao-1",
+      shareMedia: false,
+    });
+    expect(migrated.combats).toEqual([]);
+    expect(await db.publicMedia.count()).toBe(0);
+  } finally {
+    await db.delete();
+  }
+});

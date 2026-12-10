@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { channelName, readSlide } from "./channel";
+import { PublicEvidenceMedia } from "../evidence/media";
 
 function subscribe(sync: () => void) {
   window.addEventListener("storage", sync);
@@ -26,6 +27,13 @@ export default function Presentation() {
           <p className="eyebrow">Evidência</p>
           <h1>{slide.title}</h1>
           <p>{slide.body}</p>
+          {slide.mediaId && (
+            <PublicEvidenceMedia
+              key={slide.mediaId}
+              mediaId={slide.mediaId}
+              title={slide.title}
+            />
+          )}
         </article>
       )}
       {slide.kind === "roll" && (
@@ -34,6 +42,22 @@ export default function Presentation() {
           <h1>{slide.title}</h1>
           <strong className="projected-total">{slide.total}</strong>
           <p>{slide.body}</p>
+        </article>
+      )}
+      {slide.kind === "initiative" && (
+        <article className="projected-initiative">
+          <p className="eyebrow">
+            {slide.round ? "Rodada " + slide.round : "Ordem de iniciativa"}
+          </p>
+          <h1>{slide.title}</h1>
+          <ol>
+            {slide.participants.map((actor, index) => (
+              <li key={index} aria-current={actor.active ? "step" : undefined}>
+                <span>{actor.name}</span>
+                <strong>{actor.value ?? "—"}</strong>
+              </li>
+            ))}
+          </ol>
         </article>
       )}
     </main>

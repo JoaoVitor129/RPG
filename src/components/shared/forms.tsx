@@ -170,12 +170,14 @@ export function EditForm({
   children,
   image,
   submitLabel = "Salvar",
+  pending = false,
 }: {
   save: (form: FormData, image: string | null) => Promise<void>;
   close: () => void;
-  children: ReactNode;
+  children?: ReactNode;
   image?: { value: string | null };
   submitLabel?: string;
+  pending?: boolean;
 }) {
   const [picture, setPicture] = useState(image?.value ?? null);
   const [loadingPicture, setLoadingPicture] = useState(false);
@@ -183,7 +185,7 @@ export function EditForm({
   const [issue, setIssue] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || loadingPicture) return;
+    if (busy || loadingPicture || pending) return;
     const data = new FormData(event.currentTarget);
     setIssue("");
     setBusy(true);
@@ -235,7 +237,7 @@ export function EditForm({
         <Button
           variant="primary"
           type="submit"
-          disabled={busy || loadingPicture}
+          disabled={busy || loadingPicture || pending}
         >
           {submitLabel}
         </Button>

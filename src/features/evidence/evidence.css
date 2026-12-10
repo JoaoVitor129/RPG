@@ -1,0 +1,51 @@
+.evidence-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.evidence-media {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.evidence-media img {
+  max-height: 58dvh;
+  max-width: 100%;
+  object-fit: contain;
+  justify-self: center;
+  border-radius: 7px;
+}
+.attachment-view {
+  max-width: 100%;
+  min-width: 0;
+}
+.attachment-view audio {
+  max-width: 100%;
+}
+.attachment-view .button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding-block: 5px;
+}
+.evidence-card .sheet-header .actions {
+  flex-wrap: nowrap;
+}
+.presentation .evidence-media {
+  margin-top: 16px;
+}
+.presentation article:has(.evidence-media) {
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+}
+
+@media print {
+  .evidence-media .attachment-view {
+    display: none;
+  }
+  .dialog .evidence-media img {
+    max-height: 145mm;
+  }
+  .dialog .evidence-text {
+    color: #111;
+  }
+}

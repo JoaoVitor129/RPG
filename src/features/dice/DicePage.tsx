@@ -34,11 +34,16 @@ function RollHistory({ campaign }: { campaign: Campaign }) {
       : session === "none"
         ? null
         : session;
-  const rows = campaign.rolls.filter(
-    (item) =>
-      (session === "all" || item.sessionId === sessionId) &&
-      (visibility === "all" || item.secret === (visibility === "secret")),
+  const combatRolls = campaign.combats.flatMap((combat) =>
+    combat.log.flatMap((item) => (item.roll ? [item.roll] : [])),
   );
+  const rows = [...campaign.rolls, ...combatRolls]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .filter(
+      (item) =>
+        (session === "all" || item.sessionId === sessionId) &&
+        (visibility === "all" || item.secret === (visibility === "secret")),
+    );
   return (
     <section className="panel panel-section">
       <header className="section-head">

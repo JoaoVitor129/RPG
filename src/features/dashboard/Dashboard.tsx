@@ -18,6 +18,7 @@ import {
   Radar,
   Shield,
   Sparkles,
+  Swords,
   Users,
   Zap,
 } from "lucide-react";
@@ -189,7 +190,10 @@ export function Dashboard() {
   );
   const sessionNumber = session ? campaign.sessions.indexOf(session) + 1 : 0;
   const cover = coverUrl(campaign.cover);
-  const found = campaign.evidence.filter((item) => item.revealed).length;
+  const found = campaign.evidence.filter((item) => item.discovered).length;
+  const combatActive = campaign.combats.some(
+    (item) => item.frame.status !== "ended",
+  );
   const next = campaign.timeline
     .filter((item) => item.day >= campaign.day)
     .slice(0, 3);
@@ -314,6 +318,12 @@ export function Dashboard() {
               </Button>
               <Button onClick={() => clock(true)} disabled={dayIsLast}>
                 <CalendarDays size={17} /> Avançar dia
+              </Button>
+              <Button asChild>
+                <Link to={combatActive ? "/combate" : "/combate?novo=1"}>
+                  <Swords size={17} />{" "}
+                  {combatActive ? "Abrir combate" : "Iniciar combate"}
+                </Link>
               </Button>
               <Button asChild>
                 <Link to="/mapas">
@@ -486,7 +496,7 @@ export function Dashboard() {
             {found > 0 && (
               <ul className="record-list">
                 {campaign.evidence
-                  .filter((item) => item.revealed)
+                  .filter((item) => item.discovered)
                   .map((item) => (
                     <li key={item.id}>{item.title}</li>
                   ))}

@@ -1,5 +1,6 @@
 import { campaignSchema } from "../domain/campaign";
 import { harvestBestiary } from "./harvestBestiary";
+import { harvestEvidenceContext } from "./harvestEvidence";
 
 const stages = (items: [string, string][]) =>
   items.map(([name, consequence]) => ({ name, consequence }));
@@ -188,6 +189,7 @@ export const harvest = campaignSchema.parse({
       "O texto explica o vínculo, as oferendas e os sinais do despertar.",
     ],
   ].map(([id, title, type, publicText, secret]) => ({
+    ...harvestEvidenceContext[id],
     id,
     title,
     type,

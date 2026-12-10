@@ -3,7 +3,7 @@
 - [x] Inspecionar o workspace e registrar decisões de arquitetura.
 - [x] Fase 1 — Setup, design system, layout, navegação, banco local, campanhas, dashboard e seed.
 - [x] Fase 2 — Fichas, NPCs, bestiário, motor de dados e inventário.
-- [ ] Fase 3 — Combate, recursos, condições e Enigmas de Medo.
+- [x] Fase 3 — Combate, recursos, condições e Enigmas de Medo.
 - [ ] Fase 4 — Sessões, eventos, medidores, cronograma e anotações.
 - [ ] Fase 5 — Mapas Konva, fog of war, evidências e investigação.
 - [ ] Fase 6 — Apresentação, restauração integral, testes das fases restantes e publicação autorizada.
@@ -24,3 +24,9 @@ A Fase 1 inclui controles de mesa que operam sobre o seed e testes do fluxo de c
 - Rolagem por atributo, seleção de dados, DT, ameaça de crítico e histórico.
 - Fichas editáveis, recursos de agentes, relações de NPCs, Enigma no bestiário e inventário vinculado.
 - Testes de regressão da Fase 1, cenários novos no Playwright e build estático.
+
+## Verificação da Fase 3
+
+- Motor de iniciativa, rodadas, turnos, condições, efeitos automáticos, Enigma, desfazer e encerramento.
+- Reset confirmado do progresso e gestão de evidências com descoberta, revelação, imagens, anexos e impressão.
+- Migração da base local v1/v2 e regressão dos fluxos anteriores no navegador.

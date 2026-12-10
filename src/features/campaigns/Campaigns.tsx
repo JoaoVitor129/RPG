@@ -22,6 +22,7 @@ import { upgradeLegacyCampaign } from "../../infrastructure/migrations";
 import { copyCampaign, newCampaign } from "../../infrastructure/database";
 import { safe, useWorkspace } from "../../stores/workspace";
 import { coverUrl, portableCover, readCover } from "./cover";
+import { ResetCampaign } from "./ResetCampaign";
 
 type EditorState = { campaign?: Campaign };
 export async function downloadCampaign(campaign: Campaign) {
@@ -194,6 +195,7 @@ export function Campaigns() {
                     <ArchiveRestore size={16} />
                   )}
                 </Button>
+                <ResetCampaign campaign={campaign} iconOnly />
                 <Button
                   size="icon"
                   variant="ghost"
