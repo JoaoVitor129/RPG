@@ -25,6 +25,7 @@ npm run preview
 - Consulte as conversas com NPCs pelo local no **Mapa** ou pela seção **Consultar NPCs e testes** em **Pistas**. Cada conversa traz abordagem, teste, DT sugerida, sucesso, falha e atalhos às pistas relacionadas.
 - Em **Fotos**, abra e apresente as cinco plantas e a imagem do espantalho. Cada imagem também está disponível no painel do local correspondente.
 - Em **Fotos → Mestre**, abra uma planta e toque no código sobre o local da pista para abrir a evidência. Os pontos são referências para a mesa e aparecem somente na visão do mestre.
+- Marque a descoberta no próprio visualizador. Os marcadores verdes com ✓ indicam pistas ou achados encontrados. Os achados opcionais dos interiores têm progresso separado das 14 evidências originais.
 - Abra uma evidência para vê-la em fundo preto. Use os controles de zoom, reposicione a imagem ampliada e feche com Esc. **Apresentar aos jogadores** abre uma janela que exibe apenas o arquivo enviado. Use o botão de monitor riscado para apagar essa janela. A apresentação do mapa pede confirmação, pois a legenda impressa faz parte da imagem.
 - O progresso de descoberta e o período do mapa ficam no localStorage deste navegador. O histórico da antiga aplicação continua no IndexedDB, fora do fluxo da nova interface. A lista nova começa a partir das descobertas registradas nesta versão.
 

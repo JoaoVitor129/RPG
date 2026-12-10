@@ -151,7 +151,18 @@ function Master() {
         </Routes>
       </main>
       {activeClue && (
-        <ClueViewer clue={activeClue} close={() => setActiveClue(null)} />
+        <ClueViewer
+          clue={activeClue}
+          close={() => setActiveClue(null)}
+          discovery={
+            clues.some((clue) => clue.id === activeClue.id)
+              ? {
+                  found: found.includes(activeClue.id),
+                  toggle: () => props.toggle(activeClue.id),
+                }
+              : undefined
+          }
+        />
       )}
     </>
   );

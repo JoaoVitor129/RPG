@@ -207,9 +207,11 @@ export function Gallery(props: Discovery & { emptyProgress: () => void }) {
 export function ClueViewer({
   clue,
   close,
+  discovery,
 }: {
   clue: Pick<Clue, "id" | "title">;
   close: () => void;
+  discovery?: { found: boolean; toggle: () => void };
 }) {
   const dialogue = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState("");
@@ -277,6 +279,19 @@ export function ClueViewer({
             <X size={21} />
           </button>
         </header>
+        {discovery && (
+          <button
+            type="button"
+            className="viewer-discovery"
+            aria-pressed={discovery.found}
+            onClick={discovery.toggle}
+          >
+            <Check size={17} />{" "}
+            {discovery.found
+              ? "Descoberta · Desmarcar"
+              : "Marcar como descoberta"}
+          </button>
+        )}
         {message && (
           <p className="viewer-status" role="status">
             {message}

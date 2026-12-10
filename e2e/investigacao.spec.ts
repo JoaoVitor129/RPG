@@ -18,12 +18,36 @@ test("abre uma pista pelo ponto da foto do mestre e retorna à mesma planta", as
   await expect(
     page.getByRole("dialog", { name: "Visualizador P06" }),
   ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Marcar como descoberta", exact: true })
+    .click();
   await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Abrir P06 — Registros da oficina" }),
+  ).toHaveAttribute("data-found", "true");
+  await page
+    .getByRole("button", { name: "Abrir achado — Caixa de ferramentas" })
+    .click();
+  await page
+    .getByRole("button", { name: "Marcar como encontrado", exact: true })
+    .click();
+  await page
+    .getByRole("dialog", { name: "Caixa de ferramentas" })
+    .getByRole("button", { name: "Fechar", exact: true })
+    .click();
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Abrir achado — Caixa de ferramentas" }),
+  ).toHaveAttribute("data-found", "true");
+  await expect(
+    page.getByRole("button", { name: "Abrir P06 — Registros da oficina" }),
+  ).toHaveAttribute("data-found", "true");
   await expect(page.getByLabel("Imagem do mestre")).toHaveValue("foto-oficina");
   await page.getByLabel("Imagem do mestre").selectOption("foto-mansao");
   await expect(page.locator(".photo-marker")).toHaveCount(2);
   await page.getByRole("button", { name: "Jogadores", exact: true }).click();
   await expect(page.locator(".photo-marker")).toHaveCount(0);
+  await expect(page.locator(".finding-marker")).toHaveCount(0);
   await expect(page.getByRole("article")).toHaveCount(6);
 });
 

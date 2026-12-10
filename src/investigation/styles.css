@@ -11,6 +11,54 @@
 }
 .photo-marker[data-found="true"] > span:first-child {
   background: #315342;
+  width: 37px;
+}
+.finding-marker[data-kind="item"] > span:first-child {
+  background: #394454;
+}
+.finding-marker[data-kind="pista"] > span:first-child {
+  background: #74522e;
+}
+.finding-marker[data-found="true"] > span:first-child {
+  background: #315342;
+}
+.viewer-layout:has(.viewer-discovery) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.viewer-layout:has(.viewer-discovery) .viewer-status {
+  top: 96px;
+}
+.viewer-discovery {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  background: #251d24;
+}
+.viewer-discovery[aria-pressed="true"] {
+  background: #25382f;
+}
+.finding-dialog {
+  margin: auto;
+  width: min(90vw, 440px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.finding-dialog::backdrop {
+  background: #000b;
+}
+.finding-dialog :is(h2, p) {
+  margin-bottom: 8px;
+}
+.finding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
 .photo-select,
 .photo-clue {

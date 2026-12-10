@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Discovery } from "./Clues";
 import { clues, locationById, type Clue } from "./data";
 import { interviews, photoCluePoints, photoImage, photos } from "./extras";
 import { Surface } from "./Surface";
+import { findings, type Finding } from "./findings";
+import { usePreference } from "./preferences";
 
 type Photo = (typeof photos)[number];
 export type OpenPhoto = (photo: Pick<Clue, "id" | "title">) => void;
@@ -39,6 +41,17 @@ export function PhotoCard({ photo, open }: { photo: Photo; open: OpenPhoto }) {
 }
 
 export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
+  const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
+  const [foundExtras, setFoundExtras] = usePreference<string[]>(
+    "achados",
+    [],
+    (value) =>
+      Array.isArray(value)
+        ? findings
+            .filter((item) => value.includes(item.id))
+            .map((item) => item.id)
+        : [],
+  );
   const [params, setParams] = useSearchParams();
   const master = params.get("visao") === "mestre";
   const photo =
@@ -50,6 +63,7 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
   const localClues = clues.filter((clue) =>
     clue.locations.includes(photo.location),
   );
+  const localFindings = findings.filter((item) => item.photo === photo.id);
   return (
     <section className="gallery page-width">
       <header className="page-title">
@@ -94,9 +108,35 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
                   style={{ left: x + "%", top: y + "%" }}
                   onClick={() => open(clue)}
                 >
-                  <span aria-hidden="true">{clue.id}</span>
+                  <span aria-hidden="true">
+                    {clue.id}
+                    {found.includes(clue.id) && " ✓"}
+                  </span>
                   <span className="map-tip" aria-hidden="true">
                     {clue.title}
+                  </span>
+                </button>
+              ))}
+              {localFindings.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="map-marker finding-marker"
+                  data-kind={item.kind}
+                  data-found={foundExtras.includes(item.id)}
+                  aria-label={"Abrir achado — " + item.title}
+                  style={{ left: item.x + "%", top: item.y + "%" }}
+                  onClick={() => setSelectedFinding(item)}
+                >
+                  <span aria-hidden="true">
+                    {foundExtras.includes(item.id)
+                      ? "✓"
+                      : item.kind === "pista"
+                        ? "?"
+                        : "+"}
+                  </span>
+                  <span className="map-tip" aria-hidden="true">
+                    {item.title}
                   </span>
                 </button>
               ))}
@@ -119,13 +159,12 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
                 ))}
               </select>
             </label>
-            {points.length > 0 && (
+            {(points.length > 0 || localFindings.length > 0) && (
               <p className="subtle">
-                Toque nos pontos da imagem para abrir a pista. As posições são
-                referências para a mesa.
+                Toque nos pontos. Verde com ✓ indica uma descoberta.
               </p>
             )}
-            {!points.length && (
+            {!points.length && !localFindings.length && (
               <p className="subtle">
                 Esta imagem não tem ponto de descoberta marcado.
               </p>
@@ -138,6 +177,24 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
                 <p className="subtle">{clue.where}</p>
               </div>
             ))}
+            {localFindings.length > 0 && (
+              <details className="interview-catalog">
+                <summary>Achados opcionais</summary>
+                <ul>
+                  {localFindings.map((item) => (
+                    <li className="photo-clue" key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFinding(item)}
+                      >
+                        {item.title}
+                        {foundExtras.includes(item.id) && " ✓"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </aside>
         </div>
       ) : (
@@ -147,7 +204,71 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
           ))}
         </div>
       )}
+      {selectedFinding && (
+        <FindingDialog
+          item={selectedFinding}
+          found={foundExtras.includes(selectedFinding.id)}
+          close={() => setSelectedFinding(null)}
+          toggle={() =>
+            setFoundExtras((current) =>
+              current.includes(selectedFinding.id)
+                ? current.filter((id) => id !== selectedFinding.id)
+                : [...current, selectedFinding.id],
+            )
+          }
+        />
+      )}
     </section>
+  );
+}
+
+function FindingDialog({
+  item,
+  found,
+  close,
+  toggle,
+}: {
+  item: Finding;
+  found: boolean;
+  close: () => void;
+  toggle: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    dialog?.showModal();
+    return () => dialog?.close();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="finding-dialog"
+      aria-label={item.title}
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <p className="case-id">
+        {item.kind === "pista" ? "Pista opcional" : "Item opcional"}
+      </p>
+      <h2>{item.title}</h2>
+      <p className="subtle">{item.where}</p>
+      <p>{item.description}</p>
+      <div className="finding-actions">
+        <button
+          type="button"
+          className="primary"
+          aria-pressed={found}
+          onClick={toggle}
+        >
+          {found ? "Encontrado · Desmarcar" : "Marcar como encontrado"}
+        </button>
+        <button type="button" className="quiet" onClick={close}>
+          Fechar
+        </button>
+      </div>
+    </dialog>
   );
 }
 
