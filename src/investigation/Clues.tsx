@@ -4,6 +4,10 @@ import { clueImage, clues, locationNames, places, type Clue } from "./data";
 import { present, visualImage } from "./Presentation";
 import { Surface } from "./Surface";
 import { Interviews } from "./Supplement";
+import type { ClueTest } from "./clueTests";
+import { TestHint } from "./TestHint";
+
+export type ClueVisual = Pick<Clue, "id" | "title"> & { test?: ClueTest };
 
 export type Discovery = {
   found: string[];
@@ -209,7 +213,7 @@ export function ClueViewer({
   close,
   discovery,
 }: {
-  clue: Pick<Clue, "id" | "title">;
+  clue: ClueVisual;
   close: () => void;
   discovery?: { found: boolean; toggle: () => void };
 }) {
@@ -279,18 +283,23 @@ export function ClueViewer({
             <X size={21} />
           </button>
         </header>
-        {discovery && (
-          <button
-            type="button"
-            className="viewer-discovery"
-            aria-pressed={discovery.found}
-            onClick={discovery.toggle}
-          >
-            <Check size={17} />{" "}
-            {discovery.found
-              ? "Descoberta · Desmarcar"
-              : "Marcar como descoberta"}
-          </button>
+        {(clue.test || discovery) && (
+          <div className="viewer-notes">
+            {clue.test && <TestHint test={clue.test} />}
+            {discovery && (
+              <button
+                type="button"
+                className="viewer-discovery"
+                aria-pressed={discovery.found}
+                onClick={discovery.toggle}
+              >
+                <Check size={17} />{" "}
+                {discovery.found
+                  ? "Descoberta · Desmarcar"
+                  : "Marcar como descoberta"}
+              </button>
+            )}
+          </div>
         )}
         {message && (
           <p className="viewer-status" role="status">

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { Discovery } from "./Clues";
-import { clues, locationById, type Clue } from "./data";
+import type { ClueVisual, Discovery } from "./Clues";
+import { clues, locationById } from "./data";
+import { discoveryTest } from "./clueTests";
+import { TestHint } from "./TestHint";
 import { interviews, photoCluePoints, photoImage, photos } from "./extras";
 import { Surface } from "./Surface";
 import { findings, type Finding } from "./findings";
 import { usePreference } from "./preferences";
 
 type Photo = (typeof photos)[number];
-export type OpenPhoto = (photo: Pick<Clue, "id" | "title">) => void;
+export type OpenPhoto = (photo: ClueVisual) => void;
 
 export function PhotoCard({ photo, open }: { photo: Photo; open: OpenPhoto }) {
   const [missing, setMissing] = useState(false);
@@ -106,7 +108,9 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
                   aria-label={"Abrir " + clue.id + " — " + clue.title}
                   data-found={found.includes(clue.id)}
                   style={{ left: x + "%", top: y + "%" }}
-                  onClick={() => open(clue)}
+                  onClick={() =>
+                    open({ ...clue, test: discoveryTest(clue.id) })
+                  }
                 >
                   <span aria-hidden="true">
                     {clue.id}
@@ -171,7 +175,12 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
             )}
             {localClues.map((clue) => (
               <div className="photo-clue" key={clue.id}>
-                <button type="button" onClick={() => open(clue)}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    open({ ...clue, test: discoveryTest(clue.id) })
+                  }
+                >
                   {clue.id} · {clue.title}
                 </button>
                 <p className="subtle">{clue.where}</p>
@@ -234,6 +243,7 @@ function FindingDialog({
   toggle: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const test = item.kind === "pista" ? discoveryTest(item.id) : undefined;
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
@@ -255,6 +265,7 @@ function FindingDialog({
       <h2>{item.title}</h2>
       <p className="subtle">{item.where}</p>
       <p>{item.description}</p>
+      {test && <TestHint test={test} />}
       <div className="finding-actions">
         <button
           type="button"

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("abre uma pista pelo ponto da foto do mestre e retorna à mesma planta", async ({
   page,
+  context,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/mapa");
@@ -18,6 +19,17 @@ test("abre uma pista pelo ponto da foto do mestre e retorna à mesma planta", as
   await expect(
     page.getByRole("dialog", { name: "Visualizador P06" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Teste sugerido" }),
+  ).toContainText("Investigação (INT) · DT 10");
+  await expect(page.getByText(/Com INT 0, role 2d20/)).toBeVisible();
+  const popup = context.waitForEvent("page");
+  await page.getByRole("button", { name: "Apresentar aos jogadores" }).click();
+  const player = await popup;
+  await expect(
+    player.getByRole("img", { name: "Evidência P06" }),
+  ).toBeVisible();
+  await expect(player.getByText("Teste sugerido")).toHaveCount(0);
   await page
     .getByRole("button", { name: "Marcar como descoberta", exact: true })
     .click();

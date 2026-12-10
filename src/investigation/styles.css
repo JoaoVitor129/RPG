@@ -22,11 +22,28 @@
 .finding-marker[data-found="true"] > span:first-child {
   background: #315342;
 }
-.viewer-layout:has(.viewer-discovery) {
+.viewer-layout:has(.viewer-notes) {
   grid-template-rows: auto auto minmax(0, 1fr);
 }
-.viewer-layout:has(.viewer-discovery) .viewer-status {
-  top: 96px;
+.viewer-notes {
+  display: grid;
+}
+.clue-test {
+  display: grid;
+  gap: 3px;
+  padding: 8px 12px;
+  background: #1b171d;
+  font-size: 0.87rem;
+}
+.clue-test p {
+  color: var(--muted);
+}
+.finding-dialog .clue-test {
+  margin-bottom: 10px;
+}
+.viewer-layout:has(.viewer-notes) .viewer-status {
+  top: auto;
+  bottom: 62px;
 }
 .viewer-discovery {
   display: flex;

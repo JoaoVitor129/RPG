@@ -14,8 +14,8 @@ import {
   Routes,
   useLocation,
 } from "react-router-dom";
-import { ClueViewer, Gallery } from "./Clues";
-import { type Clue, clues } from "./data";
+import { ClueViewer, Gallery, type ClueVisual } from "./Clues";
+import { clues } from "./data";
 import { MapPage } from "./MapPage";
 import { Photos } from "./Supplement";
 import { present, Presentation } from "./Presentation";
@@ -35,10 +35,7 @@ function Master() {
         ? clues.filter((clue) => value.includes(clue.id)).map((clue) => clue.id)
         : [],
   );
-  const [activeClue, setActiveClue] = useState<Pick<
-    Clue,
-    "id" | "title"
-  > | null>(null);
+  const [activeClue, setActiveClue] = useState<ClueVisual | null>(null);
   const [message, setMessage] = useState("");
   const props = {
     found,
