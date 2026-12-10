@@ -43,6 +43,7 @@ export const evidenceSchema = z
     suggestedTest: text.default(""),
     difficulty: count.nullable().default(null),
     notes: text.default(""),
+    discovery: text.default(""),
   })
   .transform((record) =>
     record.revealed && !record.discovered

@@ -65,6 +65,7 @@ export function EvidenceEditor({
             suggestedTest: field(data, "test"),
             difficulty: numberField(data, "difficulty"),
             notes: field(data, "notes"),
+            discovery: field(data, "discovery"),
           });
           await save(record, data.getAll("revelations").map(String));
         }}
@@ -177,6 +178,11 @@ export function EvidenceEditor({
             selected={campaign.revelations.flatMap((item, index) =>
               item.sources.includes(evidence.id) ? [String(index)] : [],
             )}
+          />
+          <TextArea
+            label="Onde encontrar · Mestre"
+            name="discovery"
+            defaultValue={evidence.discovery}
           />
           <TextArea
             label="Informações complementares do mestre"

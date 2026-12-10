@@ -7,6 +7,11 @@ import {
   type Campaign,
 } from "../domain/campaign";
 import { harvest } from "../seeds/harvest";
+import assetUrl from "../seeds/harvestIllustrations.json?url";
+import {
+  installHarvestIllustrations,
+  type Illustrations,
+} from "../seeds/installHarvestIllustrations";
 
 export type PublicMedia = {
   id: string;
@@ -74,10 +79,13 @@ export interface CampaignRepository {
 }
 
 export class IndexedCampaignRepository implements CampaignRepository {
-  constructor(private readonly db: OrdoDatabase) {}
+  constructor(
+    private readonly db: OrdoDatabase,
+    private readonly loadIllustrations?: () => Promise<Illustrations>,
+  ) {}
 
-  initialize() {
-    return this.db.transaction(
+  async initialize() {
+    await this.db.transaction(
       "rw",
       this.db.campaigns,
       this.db.metadata,
@@ -87,6 +95,29 @@ export class IndexedCampaignRepository implements CampaignRepository {
           await this.db.campaigns.add(campaignSchema.parse(harvest));
         }
         await this.db.metadata.add({ key: "harvest-v1" });
+      },
+    );
+    const key = "harvest-illustrations-v1";
+    if (
+      !this.loadIllustrations ||
+      (await this.db.metadata.get(key)) ||
+      !(await this.db.campaigns.get(harvest.id))
+    )
+      return;
+    const pack = await this.loadIllustrations().catch(() => null);
+    if (!pack) return;
+    await this.db.transaction(
+      "rw",
+      this.db.campaigns,
+      this.db.metadata,
+      async () => {
+        if (await this.db.metadata.get(key)) return;
+        const current = await this.db.campaigns.get(harvest.id);
+        if (!current) return;
+        await this.db.campaigns.put(
+          campaignSchema.parse(installHarvestIllustrations(current, pack)),
+        );
+        await this.db.metadata.add({ key });
       },
     );
   }
@@ -120,7 +151,13 @@ export class IndexedCampaignRepository implements CampaignRepository {
 }
 
 export const database = new OrdoDatabase();
-export const repository = new IndexedCampaignRepository(database);
+export const repository = new IndexedCampaignRepository(database, async () => {
+  const response = await fetch(assetUrl, {
+    signal: AbortSignal.timeout(12_000),
+  });
+  if (!response.ok) throw new Error("Ilustrações indisponíveis.");
+  return response.json();
+});
 
 export function copyCampaign(
   campaign: Campaign,

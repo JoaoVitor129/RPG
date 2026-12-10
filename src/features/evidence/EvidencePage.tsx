@@ -225,6 +225,7 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
             )}
             <DataRows
               rows={[
+                ["Onde encontrar · Mestre", record.discovery],
                 [
                   "Local",
                   campaign.locations.find(

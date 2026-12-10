@@ -141,6 +141,7 @@ test("mantém as ações alcançáveis em celular", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Abrir navegação" }).click();
   await page.getByRole("link", { name: "Mapas", exact: true }).click();
+  await page.getByRole("button", { name: "Santa Aurora", exact: true }).click();
   await page
     .getByRole("button", { name: "Árvore ancestral", exact: true })
     .click();
