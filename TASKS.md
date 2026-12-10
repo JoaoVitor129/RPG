@@ -6,7 +6,7 @@
 - [x] Fase 3 — Combate, recursos, condições e Enigmas de Medo.
 - [x] Fase 4 — Sessões, eventos, medidores, cronograma e anotações.
 - [x] Fase 5 — Mapas Konva, fog of war, evidências e investigação.
-- [ ] Fase 6 — Apresentação, restauração integral, testes das fases restantes e publicação autorizada.
+- [x] Fase 6 — Apresentação, restauração integral, navegação mobile e testes.
 
 A Fase 1 inclui controles de mesa que operam sobre o seed e testes do fluxo de campanhas. Os módulos de fases futuras aparecem identificados na navegação.
 
@@ -43,3 +43,9 @@ A Fase 1 inclui controles de mesa que operam sobre o seed e testes do fluxo de c
 - Mapas com imagem, grid, navegação, medição, marcadores, tokens e neblina por região.
 - Quadro com posições persistentes, relações editáveis, evidências e projeção filtrada.
 - Migração das coordenadas e da visibilidade da Fase 4, testes em navegador e publicação.
+
+## Verificação da Fase 6
+
+- Troca de módulos pela barra inferior em viewport móvel.
+- Texto público e tela escura sincronizados entre abas.
+- Exportação e restauração integral com conflito, preservando a campanha em andamento.

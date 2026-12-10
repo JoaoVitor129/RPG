@@ -1,0 +1,95 @@
+.mobile-dock {
+  display: none;
+}
+@media (max-width: 850px) {
+  .mobile-dock {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    padding: 5px 5px max(5px, env(safe-area-inset-bottom));
+    background: #19151cf7;
+    border-top: 1px solid #533b44;
+  }
+  .mobile-dock button {
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 7px;
+    color: #c5b7bd;
+    font-size: 0.72rem;
+  }
+  .mobile-dock button[aria-current="page"],
+  .mobile-dock button[aria-expanded="true"] {
+    background: #402832;
+    color: #ffe0e3;
+  }
+  .workspace {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .mobile-open .sidebar {
+    z-index: 24;
+    width: min(86vw, 320px);
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    height: auto;
+  }
+  .mobile-open .nav-backdrop {
+    z-index: 22;
+  }
+  .mobile-open .mobile-dock {
+    z-index: 23;
+  }
+  .navigation a {
+    min-height: 43px;
+  }
+  .workspace .button {
+    min-height: 44px;
+  }
+  .workspace .button-icon {
+    min-width: 42px;
+  }
+  .stack input:not([type="checkbox"]),
+  .stack textarea,
+  .stack select,
+  .record-search input,
+  .note-editor input,
+  .note-editor textarea {
+    font-size: 16px;
+  }
+  .toast {
+    bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  .map-expanded {
+    z-index: 35;
+  }
+}
+@media (max-width: 595px) {
+  .workspace .panel-section {
+    padding: 13px;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .dialog {
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 16px);
+  }
+  .dialog .button {
+    min-height: 44px;
+  }
+  .sheet-form-footer {
+    position: sticky;
+    bottom: 0;
+    background: #1e1921;
+    padding-bottom: 6px;
+  }
+  .canvas-toolbar .button-icon {
+    min-width: 42px;
+  }
+}

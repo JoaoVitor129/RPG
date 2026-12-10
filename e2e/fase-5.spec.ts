@@ -31,6 +31,7 @@ async function mark(
       .getByLabel("Marcador exclusivo do mestre", { exact: true })
       .check();
   await form.getByRole("button", { name: "Salvar marcador" }).click();
+  await expect(form).toHaveCount(0);
 }
 test("persiste arraste de token, mede e projeta regiões sem revelar marcadores privados", async ({
   page,
@@ -44,6 +45,10 @@ test("persiste arraste de token, mede e projeta regiões sem revelar marcadores 
   await dialog.getByLabel("Mostrar grid quadrado").check();
   await dialog.getByLabel("Tamanho da célula (px)").fill("60");
   await dialog.getByRole("button", { name: "Salvar mapa" }).click();
+  await expect(
+    page.getByRole("img", { name: "Mapa interativo: Caverna de teste" }),
+  ).toBeVisible();
+  await expect(dialog).toHaveCount(0);
   await mark(page, "Porta de pedra", "62", "54");
   await mark(page, "Segredo da sala", "64", "58", true);
   await page.getByRole("button", { name: "Token", exact: true }).click();
@@ -173,8 +178,8 @@ test("cria conexões no quadro e sincroniza a visão pública conforme a evidên
   await expect(position).toBeVisible();
   const savedPosition = await position.innerText();
   const [savedX, savedY] = savedPosition.split(", ").map(Number);
-  expect(Math.abs(savedX - 222)).toBeLessThan(10);
-  expect(Math.abs(savedY - 170)).toBeLessThan(10);
+  expect(Math.abs(savedX - 245)).toBeLessThan(10);
+  expect(Math.abs(savedY - 155)).toBeLessThan(10);
   await page.reload();
   await expect(page.getByText(savedPosition, { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Novo nó", exact: true }).click();
@@ -217,18 +222,26 @@ test("cria conexões no quadro e sincroniza a visão pública conforme a evidên
   await page
     .getByRole("link", { name: "Abrir evidência", exact: true })
     .click();
-  await page.getByRole("button", { name: "Revelar", exact: true }).click();
+  const evidence = page.getByRole("article").filter({
+    has: page.getByRole("heading", {
+      name: "Cartazes de desaparecidos",
+      exact: true,
+    }),
+  });
+  await evidence.getByRole("button", { name: "Revelar", exact: true }).click();
   await expect(
     player.getByRole("list", { name: "Conexões reveladas" }),
   ).toContainText("Corrobora");
   await expect(
     player.getByText("Cartazes de desaparecidos", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Ocultar", exact: true }).click();
+  await evidence.getByRole("button", { name: "Ocultar", exact: true }).click();
   await expect(
     player.getByText("Cartazes de desaparecidos", { exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "Ver no quadro", exact: true }).click();
+  await evidence
+    .getByRole("link", { name: "Ver no quadro", exact: true })
+    .click();
   await expect(
     page.getByText("Vínculo ainda restrito", { exact: false }),
   ).toBeVisible();

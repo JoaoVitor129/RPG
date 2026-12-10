@@ -27,6 +27,17 @@ export default function Presentation() {
   const slide = readSlide(useSyncExternalStore(subscribe, getSnapshot));
   return (
     <main className="presentation">
+      {slide.kind === "portrait" && (
+        <article>
+          <h1>{slide.title}</h1>
+          {slide.body && <p className="evidence-text">{slide.body}</p>}
+          <PublicEvidenceMedia
+            key={slide.mediaId}
+            mediaId={slide.mediaId}
+            title={slide.title}
+          />
+        </article>
+      )}
       {slide.kind === "map" && (
         <article className="projected-map">
           <h1>{slide.title}</h1>

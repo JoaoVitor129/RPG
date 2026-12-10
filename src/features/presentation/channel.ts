@@ -11,6 +11,12 @@ import type { Campaign } from "../../domain/campaign";
 const publicSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("black") }),
   z.object({
+    kind: z.literal("portrait"),
+    title: z.string(),
+    body: z.string(),
+    mediaId: z.string(),
+  }),
+  z.object({
     kind: z.literal("map"),
     campaignId: z.string(),
     mapId: z.string(),
@@ -74,6 +80,30 @@ export type PublicSlide = z.infer<typeof publicSchema>;
 const storageKey = "ordo.public-slide";
 export const channelName = storageKey;
 let publication = 0;
+
+export async function publishPortrait(
+  title: string,
+  body: string,
+  image: string | null,
+) {
+  if (!image) {
+    publish({ kind: "narration", title, body });
+    return;
+  }
+  const request = ++publication;
+  const mediaId = crypto.randomUUID();
+  await database.publicMedia.put({ id: mediaId, image, document: null });
+  if (request !== publication) {
+    await database.publicMedia.delete(mediaId);
+    return;
+  }
+  try {
+    publish({ kind: "portrait", title, body, mediaId });
+  } catch (error) {
+    await database.publicMedia.delete(mediaId);
+    throw error;
+  }
+}
 
 export function readSlide(
   value = localStorage.getItem(storageKey) ?? "",

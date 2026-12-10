@@ -7,6 +7,10 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  CalendarDays,
+  LayoutDashboard,
+  Map,
+  Swords,
   ChevronDown,
   CircleAlert,
   Dices,
@@ -24,6 +28,13 @@ import { groups, modules } from "./modules";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { DiceForm } from "../../features/records/DiceForm";
 import { orderedSessions, noteTitle } from "../../domain/narrative";
+
+const mobileShortcuts = [
+  ["/", "Central", LayoutDashboard],
+  ["/sessoes", "Sessões", CalendarDays],
+  ["/combate", "Combate", Swords],
+  ["/mapas", "Mapas", Map],
+] as const;
 
 export function Brand() {
   return (
@@ -323,6 +334,30 @@ export function Shell() {
             <Outlet />
           )}
         </main>
+        <nav className="mobile-dock" aria-label="Acesso rápido no celular">
+          {mobileShortcuts.map(([path, label, Icon]) => (
+            <button
+              key={path}
+              type="button"
+              aria-current={pathname === path ? "page" : undefined}
+              onClick={() => {
+                navigate(path);
+                setMobile(false);
+              }}
+            >
+              <Icon size={19} />
+              <span>{label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-expanded={mobile}
+            onClick={() => setMobile(!mobile)}
+          >
+            <Menu size={19} />
+            <span>Mais</span>
+          </button>
+        </nav>
       </div>
       {(error || notice) && (
         <div

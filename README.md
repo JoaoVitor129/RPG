@@ -1,6 +1,6 @@
 # Ordo — Central do Mestre
 
-Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.5 entrega a Fase 5 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
+Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 1.0 entrega a Fase 6 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
 
 ## Executar
 
@@ -15,6 +15,7 @@ Abra a URL Local informada pelo Vite. A aplicação usa IndexedDB no perfil do n
 
 ## Usar em mesa
 
+- No celular, use a barra inferior para abrir Central, Sessões, Combate e Mapas. Toque em **Mais** para acessar os demais módulos e as configurações.
 - Selecione a campanha e a sessão pela barra superior ou pela página de sessões.
 - Altere suspeita e manifestação no dashboard. Avance o período ou o dia dentro do ciclo.
 - Use `Ctrl+K` para buscar registros, `Ctrl+Shift+D` para abrir os dados, `Ctrl+Shift+E` para abrir os eventos de terror e `Ctrl+Shift+M` para abrir o mapa.
@@ -54,7 +55,15 @@ O Ceifador recupera 15 PV no início do turno enquanto o Enigma estiver ativo. O
 
 O teste de perícia usa o maior d20 entre tantos dados quanto o atributo. Com atributo zero, usa o menor de dois d20. O bônus da perícia é somado ao resultado escolhido. A ficha permite ajustar a expressão e a seleção manualmente para variações da mesa. O sucesso automático em 20 natural pode ser ligado ou desligado. No crítico, o multiplicador é aplicado à quantidade de dados da expressão de dano e o modificador é somado uma vez. Defesa, limites de PE, condições e demais valores dependentes da ficha são preenchidos pelo mestre.
 
-## Backup de campanha
+## Apresentação para os jogadores
+
+Em **Configurações → Apresentação**, abra a tela dos jogadores em outra aba ou janela do mesmo navegador e perfil. Envie narração, retratos, locais públicos e conteúdo liberado pela mesa. Use **Apagar tela** entre cenas. No celular, essa aba recebe o conteúdo no mesmo aparelho. A apresentação não sincroniza com outros dispositivos.
+
+## Backup e restauração
+
+Em **Configurações → Backup de todas as campanhas**, use **Baixar backup** para guardar o progresso, os registros e os anexos de todas as campanhas do perfil, inclusive as arquivadas. Para transferir o progresso para outro aparelho, abra o site no destino e use **Restaurar backup**. Confira a quantidade de campanhas e confirme.
+
+A restauração mantém as campanhas existentes. Uma versão diferente com o mesmo ID entra como uma cópia identificada por `(backup)`. Campanhas idênticas são ignoradas. Guarde o arquivo em local privado, pois ele contém o material do mestre.
 
 Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, mapas, quadro, histórico, imagens, anexos e trilhas de cenas. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups das Fases 1 a 4 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
 
@@ -77,4 +86,4 @@ Quando a publicação for autorizada, coloque o código em um repositório GitHu
 
 ## Escopo e referências
 
-A Fase 5 inclui os mapas em Konva, o quadro de investigação e sua integração com evidências. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.
+Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.

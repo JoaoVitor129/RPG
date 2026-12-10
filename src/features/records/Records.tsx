@@ -7,6 +7,8 @@ import { useCampaign, useWorkspace } from "../../stores/workspace";
 import { publish } from "../presentation/channel";
 import { ResetCampaign } from "../campaigns/ResetCampaign";
 import { downloadCampaign } from "../campaigns/Campaigns";
+import { BackupPanel } from "../backup/BackupPanel";
+import { ProjectionPanel } from "../presentation/ProjectionPanel";
 
 export function Records({ module }: { module: Module }) {
   const campaign = useCampaign();
@@ -20,6 +22,8 @@ export function Records({ module }: { module: Module }) {
           <h1>{module.label}</h1>
         </div>
       </header>
+      <BackupPanel />
+      <ProjectionPanel campaign={campaign} />
       {campaign ? (
         <RecordsBody key={campaign.id} path={module.path} campaign={campaign} />
       ) : (
