@@ -3,9 +3,26 @@ import type { Evidence } from "../../domain/evidence";
 import type { RollEntry } from "../../domain/dice";
 import { orderedParticipants, type Combat } from "../../domain/combat";
 import { database } from "../../infrastructure/database";
+import { meterStage, type Meter } from "../../domain/narrative";
 
 const publicSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("black") }),
+  z.object({
+    kind: z.literal("narration"),
+    title: z.string(),
+    body: z.string(),
+  }),
+  z.object({
+    kind: z.literal("meter"),
+    campaignId: z.string(),
+    meterId: z.string(),
+    title: z.string(),
+    stage: z.string(),
+    value: z.number().int(),
+    min: z.number().int(),
+    max: z.number().int(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  }),
   z.object({
     kind: z.literal("roll"),
     title: z.string(),
@@ -69,6 +86,39 @@ export function evidenceSlide(evidence: Evidence): PublicSlide {
   return evidence.revealed
     ? { kind: "evidence", title: evidence.title, body: evidence.publicText }
     : { kind: "black" };
+}
+export function meterSlide(campaignId: string, meter: Meter): PublicSlide {
+  return meter.visibility === "public"
+    ? {
+        kind: "meter",
+        campaignId,
+        meterId: meter.id,
+        title: meter.name,
+        stage: meterStage(meter)?.name ?? "",
+        value: meter.value,
+        min: meter.min,
+        max: meter.max,
+        color: meter.color,
+      }
+    : { kind: "black" };
+}
+export function synchronizeMeter(campaignId: string, meter: Meter) {
+  const slide = readSlide();
+  if (
+    slide.kind === "meter" &&
+    slide.campaignId === campaignId &&
+    slide.meterId === meter.id
+  )
+    publish(meterSlide(campaignId, meter));
+}
+export function clearMeterSlide(campaignId: string, meterId: string) {
+  const slide = readSlide();
+  if (
+    slide.kind === "meter" &&
+    slide.campaignId === campaignId &&
+    slide.meterId === meterId
+  )
+    publish({ kind: "black" });
 }
 export async function publishEvidence(campaignId: string, evidenceId: string) {
   const evidence = (await database.campaigns.get(campaignId))?.evidence.find(

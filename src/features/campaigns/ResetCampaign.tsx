@@ -36,9 +36,10 @@ export function ResetCampaign({
         <Dialog title="Resetar campanha" close={() => setOpen(false)}>
           <p>
             <strong>{campaign.name}</strong> volta à primeira sessão, na manhã
-            do dia 1. Isso zera os medidores, oculta as evidências, restaura os
-            recursos dos agentes e limpa condições, combates, rolagens e
-            histórico de eventos.
+            do dia 1. O reset restaura os medidores aos valores iniciais,
+            devolve cenas e acontecimentos concluídos ao estado pendente, oculta
+            as evidências, recupera os recursos dos agentes e limpa condições,
+            combates, rolagens e o histórico de eventos.
           </p>
           <p>
             Fichas, inventário, anotações e conteúdo das evidências serão

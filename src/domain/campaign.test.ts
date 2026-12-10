@@ -15,7 +15,7 @@ describe("campanha e ferramentas de mesa", () => {
     expect(campaign).toEqual(harvest);
     expect(campaign.agents).toHaveLength(5);
     expect(campaign.sessions).toHaveLength(5);
-    expect(campaign.events).toHaveLength(12);
+    expect(campaign.eventTables[0].entries).toHaveLength(12);
     expect(
       campaign.locations.filter((item) => item.hidden).map((item) => item.name),
     ).toEqual(["Árvore ancestral"]);

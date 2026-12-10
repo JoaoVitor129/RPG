@@ -6,6 +6,7 @@ import "./app/styles.css";
 import "./features/sheets/sheets.css";
 import "./features/combat/combat.css";
 import "./features/evidence/evidence.css";
+import "./features/sessions/narrative.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

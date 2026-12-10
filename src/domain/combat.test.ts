@@ -18,6 +18,7 @@ import {
   type Combat,
 } from "./combat";
 import { resetProgress } from "./reset";
+import { noteSchema } from "./narrative";
 import { harvest } from "../seeds/harvest";
 import { initiativeSlide } from "../features/presentation/channel";
 
@@ -219,7 +220,11 @@ it("reseta o progresso mantendo cadastros, vínculos e anotações", () => {
     discovered: true,
     secret: "Preservado",
   };
-  const note = { id: "preparo", at: clock(), body: "Plano do mestre" };
+  const note = noteSchema.parse({
+    id: "preparo",
+    at: clock(),
+    body: "Plano do mestre",
+  });
   const input = {
     ...harvest,
     day: 4,

@@ -1,3 +1,4 @@
+import { unlinkNarrativeRecord } from "../../domain/narrativeLinks";
 import { useState } from "react";
 import { Contact, Trash2, UserRound } from "lucide-react";
 import { Dialog } from "../../components/ui/dialog";
@@ -240,6 +241,7 @@ function NpcRecords({ campaign }: { campaign: Campaign }) {
             update(
               campaign.id,
               (current) => ({
+                ...unlinkNarrativeRecord(current, "npcIds", deleting.id),
                 npcs: current.npcs
                   .filter((npc) => npc.id !== deleting.id)
                   .map((npc) => ({

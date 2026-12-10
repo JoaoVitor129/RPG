@@ -1,3 +1,4 @@
+import { unlinkNarrativeRecord } from "../../domain/narrativeLinks";
 import { useState } from "react";
 import {
   Check,
@@ -347,6 +348,7 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
             await update(
               campaign.id,
               (current) => ({
+                ...unlinkNarrativeRecord(current, "evidenceIds", deleting.id),
                 evidence: current.evidence.filter(
                   (item) => item.id !== deleting.id,
                 ),

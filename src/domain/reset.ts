@@ -1,13 +1,18 @@
 import type { Campaign } from "./campaign";
+import { orderedSessions } from "./narrative";
 
 export function resetProgress(campaign: Campaign): Partial<Campaign> {
   return {
     day: 1,
     period: 0,
-    activeSession: campaign.sessions[0]?.id ?? null,
+    activeSession: orderedSessions(campaign.sessions)[0]?.id ?? null,
+    sessions: campaign.sessions.map((session) => ({
+      ...session,
+      scenes: session.scenes.map((scene) => ({ ...scene, status: "pending" })),
+    })),
     meters: campaign.meters.map((meter) => ({
       ...meter,
-      value: 0,
+      value: meter.initial,
       history: [],
     })),
     evidence: campaign.evidence.map((record) => ({
@@ -33,5 +38,12 @@ export function resetProgress(campaign: Campaign): Partial<Campaign> {
     rolls: [],
     combats: [],
     activity: [],
+    eventTables: campaign.eventTables.map((table) => ({
+      ...table,
+      history: [],
+    })),
+    timeline: campaign.timeline.map((item) =>
+      item.status === "completed" ? { ...item, status: "planned" } : item,
+    ),
   };
 }

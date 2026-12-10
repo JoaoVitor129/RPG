@@ -32,20 +32,22 @@ export function AttachmentInput({
   value,
   change,
   busy,
+  audioOnly = false,
 }: {
   value: EvidenceDocument | null;
   change: (value: EvidenceDocument | null) => void;
   busy: (value: boolean) => void;
+  audioOnly?: boolean;
 }) {
   const [issue, setIssue] = useState("");
   const [reading, setReading] = useState(false);
   return (
     <div className="stack">
       <label>
-        Documento ou gravação
+        {audioOnly ? "Trilha sonora" : "Documento ou gravação"}
         <input
           type="file"
-          accept=".pdf,.txt,.mp3,.ogg,.wav"
+          accept={audioOnly ? ".mp3,.ogg,.wav" : ".pdf,.txt,.mp3,.ogg,.wav"}
           disabled={reading}
           onChange={async (event) => {
             const file = event.currentTarget.files?.[0];
@@ -55,7 +57,10 @@ export function AttachmentInput({
             setReading(true);
             busy(true);
             try {
-              change(await readDocument(file));
+              const document = await readDocument(file);
+              if (audioOnly && !document.mime.startsWith("audio/"))
+                throw new Error("Escolha uma faixa MP3, OGG ou WAV.");
+              change(document);
             } catch (error) {
               setIssue(
                 error instanceof Error ? error.message : "Erro ao ler arquivo.",
@@ -72,7 +77,9 @@ export function AttachmentInput({
           <span>{value.name}</span>
           <Button
             size="icon"
-            aria-label="Remover documento"
+            aria-label={
+              audioOnly ? "Remover trilha sonora" : "Remover documento"
+            }
             disabled={reading}
             onClick={() => change(null)}
           >

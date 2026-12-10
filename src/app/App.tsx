@@ -10,6 +10,31 @@ const Presentation = lazy(
   () => import("../features/presentation/Presentation"),
 );
 const screens = {
+  "/sessoes": lazy(() =>
+    import("../features/sessions/SessionsPage").then((module) => ({
+      default: module.SessionsPage,
+    })),
+  ),
+  "/eventos": lazy(() =>
+    import("../features/events/EventsPage").then((module) => ({
+      default: module.EventsPage,
+    })),
+  ),
+  "/medidores": lazy(() =>
+    import("../features/meters/MetersPage").then((module) => ({
+      default: module.MetersPage,
+    })),
+  ),
+  "/cronograma": lazy(() =>
+    import("../features/timeline/TimelinePage").then((module) => ({
+      default: module.TimelinePage,
+    })),
+  ),
+  "/anotacoes": lazy(() =>
+    import("../features/notes/NotesPage").then((module) => ({
+      default: module.NotesPage,
+    })),
+  ),
   "/combate": lazy(() =>
     import("../features/combat/CombatPage").then((module) => ({
       default: module.CombatPage,

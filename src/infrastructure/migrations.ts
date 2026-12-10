@@ -1,13 +1,14 @@
 import { campaignSchema, type Campaign } from "../domain/campaign";
 import { harvestBestiary } from "../seeds/harvestBestiary";
 import { harvestEvidenceContext } from "../seeds/harvestEvidence";
+import { creatureSchema } from "../domain/sheets";
 
 export function upgradeLegacyCampaign(value: unknown): Campaign {
   const campaign = campaignSchema.parse(value);
   if (!value || typeof value !== "object") return campaign;
 
   if (!("items" in value)) {
-    campaign.creatures = campaignSchema.shape.creatures.parse(
+    campaign.creatures = creatureSchema.array().parse(
       campaign.creatures.map((creature) => {
         if (
           creature.id === "ceifador" &&

@@ -1,3 +1,4 @@
+import { unlinkNarrativeRecord } from "../../domain/narrativeLinks";
 import { useState } from "react";
 import { Eye, Skull, Trash2 } from "lucide-react";
 import { matches, TextSelect } from "../../components/shared/forms";
@@ -142,6 +143,7 @@ function Creatures({ campaign }: { campaign: Campaign }) {
             update(
               campaign.id,
               (current) => ({
+                ...unlinkNarrativeRecord(current, "creatureIds", deleting.id),
                 creatures: current.creatures.filter(
                   (creature) => creature.id !== deleting.id,
                 ),

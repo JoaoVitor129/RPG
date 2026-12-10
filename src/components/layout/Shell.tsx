@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   ChevronDown,
   CircleAlert,
@@ -17,6 +23,7 @@ import { Dialog } from "../ui/dialog";
 import { groups, modules } from "./modules";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { DiceForm } from "../../features/records/DiceForm";
+import { orderedSessions, noteTitle } from "../../domain/narrative";
 
 export function Brand() {
   return (
@@ -52,6 +59,7 @@ export function Shell() {
   const [dialog, setDialog] = useState<"search" | "dice" | null>(null);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   useEffect(() => {
     void load();
@@ -77,10 +85,19 @@ export function Shell() {
         event.preventDefault();
         navigate("/mapas");
       }
+      if (
+        pathname !== "/" &&
+        event.ctrlKey &&
+        event.shiftKey &&
+        event.key.toLowerCase() === "e"
+      ) {
+        event.preventDefault();
+        navigate("/eventos");
+      }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [navigate]);
+  }, [navigate, pathname]);
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(clear, 4400);
@@ -97,6 +114,18 @@ export function Shell() {
     ...(campaign?.agents.map((item) => ({
       label: item.name,
       path: "/agentes",
+    })) ?? []),
+    ...(campaign?.eventTables.map((item) => ({
+      label: item.name,
+      path: "/eventos",
+    })) ?? []),
+    ...(campaign?.meters.map((item) => ({
+      label: item.name,
+      path: "/medidores",
+    })) ?? []),
+    ...(campaign?.notes.map((item) => ({
+      label: noteTitle(item),
+      path: "/anotacoes?note=" + encodeURIComponent(item.id),
     })) ?? []),
     ...(campaign?.sessions.map((item) => ({
       label: item.title,
@@ -238,9 +267,9 @@ export function Shell() {
                 }}
               >
                 <option value="">Sem sessão</option>
-                {campaign?.sessions.map((item, index) => (
+                {orderedSessions(campaign?.sessions ?? []).map((item) => (
                   <option value={item.id} key={item.id}>
-                    Sessão {String(index + 1).padStart(2, "0")}
+                    Sessão {String(item.number).padStart(2, "0")}
                   </option>
                 ))}
               </select>

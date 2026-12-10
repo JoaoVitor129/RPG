@@ -4,11 +4,10 @@ import { CircleDot, MapPin } from "lucide-react";
 import type { Module } from "../../components/layout/modules";
 import { Button } from "../../components/ui/button";
 import { type Campaign } from "../../domain/campaign";
-import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
+import { useCampaign, useWorkspace } from "../../stores/workspace";
 import { publish } from "../presentation/channel";
 import { ResetCampaign } from "../campaigns/ResetCampaign";
 import { downloadCampaign } from "../campaigns/Campaigns";
-import { NoteForm } from "../dashboard/Dashboard";
 
 export function Records({ module }: { module: Module }) {
   const campaign = useCampaign();
@@ -37,46 +36,10 @@ export function Records({ module }: { module: Module }) {
 }
 
 function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
-  const { update, feedback } = useWorkspace();
+  const feedback = useWorkspace((state) => state.feedback);
   const [location, setLocation] = useState<Campaign["locations"][number]>();
-  const [noteQuery, setNoteQuery] = useState("");
   const heading = (text: string) => <h2>{text}</h2>;
   switch (path) {
-    case "/sessoes":
-      return campaign.sessions.length ? (
-        <div className="record-grid">
-          {campaign.sessions.map((session, index) => (
-            <article className="panel panel-section" key={session.id}>
-              <span className="eyebrow">Sessão {index + 1}</span>
-              {heading(session.title)}
-              <p>{session.summary}</p>
-              <ul className="record-list objectives">
-                {session.objectives.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-              <Button
-                disabled={campaign.activeSession === session.id}
-                onClick={() =>
-                  safe(
-                    update(
-                      campaign.id,
-                      () => ({ activeSession: session.id }),
-                      "Sessão ativada.",
-                    ),
-                  )
-                }
-              >
-                {campaign.activeSession === session.id
-                  ? "Sessão ativa"
-                  : "Ativar sessão"}
-              </Button>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <p className="empty">Nenhuma sessão cadastrada.</p>
-      );
     case "/mapas":
       return campaign.locations.length ? (
         <section className="panel panel-section map-panel">
@@ -146,43 +109,6 @@ function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
         </section>
       ) : (
         <p className="empty">Nenhuma revelação cadastrada.</p>
-      );
-    case "/anotacoes":
-      return (
-        <div className="dashboard-grid">
-          <section className="panel panel-section">
-            <header className="section-head">{heading("Nova anotação")}</header>
-            <NoteForm campaign={campaign} />
-          </section>
-          <section className="panel panel-section">
-            <header className="section-head">
-              {heading("Caderno do mestre")}
-            </header>
-            <input
-              placeholder="Buscar anotação"
-              aria-label="Buscar anotação"
-              value={noteQuery}
-              onChange={(event) => setNoteQuery(event.target.value)}
-            />
-            <ul className="record-list">
-              {campaign.notes
-                .filter((note) =>
-                  note.body
-                    .toLocaleLowerCase("pt-BR")
-                    .includes(noteQuery.toLocaleLowerCase("pt-BR")),
-                )
-                .map((note) => (
-                  <li key={note.id}>
-                    {note.body}
-                    <small>{new Date(note.at).toLocaleString("pt-BR")}</small>
-                  </li>
-                ))}
-            </ul>
-            {!campaign.notes.length && (
-              <p className="muted">Nenhuma anotação registrada.</p>
-            )}
-          </section>
-        </div>
       );
     case "/configuracoes":
       return (

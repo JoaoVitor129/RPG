@@ -12,9 +12,7 @@ import {
   Fingerprint,
   Map,
   MapPin,
-  Minus,
   NotebookPen,
-  Plus,
   Radar,
   Shield,
   Sparkles,
@@ -24,126 +22,20 @@ import {
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
-import {
-  advanceClock,
-  changeMeter,
-  makeId,
-  periods,
-  type Campaign,
-  type Meter,
-} from "../../domain/campaign";
-import { randomIndex } from "../../domain/dice";
+import { advanceClock, periods } from "../../domain/campaign";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { coverUrl } from "../campaigns/cover";
 import { DiceForm } from "../records/DiceForm";
-
-export function NoteForm({
-  campaign,
-  complete,
-}: {
-  campaign: Campaign;
-  complete?: () => void;
-}) {
-  const [body, setBody] = useState("");
-  const update = useWorkspace((state) => state.update);
-  return (
-    <form
-      className="stack"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const note = body.trim();
-        if (!note) return;
-        safe(
-          update(
-            campaign.id,
-            (current) => ({
-              notes: [
-                { id: makeId(), body: note, at: new Date().toISOString() },
-                ...current.notes,
-              ],
-            }),
-            "Anotação registrada.",
-          ).then(() => {
-            setBody("");
-            complete?.();
-          }),
-        );
-      }}
-    >
-      <label>
-        Anotação
-        <textarea
-          rows={4}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder="Registre o que aconteceu em mesa..."
-          autoFocus
-        />
-      </label>
-      <Button variant="primary" type="submit" disabled={!body.trim()}>
-        Salvar anotação
-      </Button>
-    </form>
-  );
-}
-
-function MeterRow({
-  meter,
-  adjust,
-}: {
-  meter: Meter;
-  adjust: (delta: number) => void;
-}) {
-  return (
-    <div className={`meter ${meter.id === "manifestacao" ? "violet" : ""}`}>
-      <div className="meter-title">
-        <strong>{meter.name}</strong>
-        <span>
-          {meter.value} <small>/ {meter.stages.length - 1}</small>
-        </span>
-      </div>
-      <div className="meter-segments" aria-hidden="true">
-        {meter.stages.slice(1).map((stage, index) => (
-          <i
-            key={index}
-            className={index < meter.value ? "filled" : ""}
-            title={stage.name}
-          />
-        ))}
-      </div>
-      <div className="meter-footer">
-        <p title={meter.stages[meter.value].consequence}>
-          <span className="meter-dot" />
-          {meter.stages[meter.value].name}
-        </p>
-        <div className="actions">
-          <Button
-            size="icon"
-            aria-label={"Diminuir " + meter.name}
-            disabled={!meter.value}
-            onClick={() => adjust(-1)}
-          >
-            <Minus size={14} />
-          </Button>
-          <Button
-            size="icon"
-            aria-label={"Aumentar " + meter.name}
-            disabled={meter.value >= meter.stages.length - 1}
-            onClick={() => adjust(1)}
-          >
-            <Plus size={14} />
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
+import { DrawEvents } from "../events/EventDraw";
+import { MeterDisplay, useMeterAdjustment } from "../meters/MeterDisplay";
+import { NoteForm } from "../notes/NoteForm";
+import { nextTimeline, noteTitle } from "../../domain/narrative";
 
 export function Dashboard() {
   const campaign = useCampaign();
   const { update } = useWorkspace();
+  const adjustMeter = useMeterAdjustment(campaign);
   const [dialog, setDialog] = useState<"dice" | "note" | "event" | null>(null);
-  const [event, setEvent] = useState<{ index: number; text: string }>();
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (
@@ -153,13 +45,12 @@ export function Dashboard() {
       )
         return;
       if (
-        campaign?.events.length &&
+        campaign?.eventTables.some((table) => table.entries.length) &&
         event.ctrlKey &&
         event.shiftKey &&
         event.key.toLowerCase() === "e"
       ) {
         event.preventDefault();
-        setEvent(undefined);
         setDialog("event");
       }
     }
@@ -188,15 +79,17 @@ export function Dashboard() {
   const session = campaign.sessions.find(
     (item) => item.id === campaign.activeSession,
   );
-  const sessionNumber = session ? campaign.sessions.indexOf(session) + 1 : 0;
+  const sessionNumber = session?.number ?? 0;
   const cover = coverUrl(campaign.cover);
   const found = campaign.evidence.filter((item) => item.discovered).length;
   const combatActive = campaign.combats.some(
     (item) => item.frame.status !== "ended",
   );
-  const next = campaign.timeline
-    .filter((item) => item.day >= campaign.day)
-    .slice(0, 3);
+  const next = nextTimeline(
+    campaign.timeline,
+    campaign.day,
+    campaign.period,
+  ).slice(0, 3);
   const dayIsLast = campaign.day >= campaign.cycle;
   const clock = (wholeDay: boolean) =>
     safe(
@@ -303,10 +196,11 @@ export function Dashboard() {
               </Button>
               <Button
                 onClick={() => {
-                  setEvent(undefined);
                   setDialog("event");
                 }}
-                disabled={!campaign.events.length}
+                disabled={
+                  !campaign.eventTables.some((table) => table.entries.length)
+                }
               >
                 <Sparkles size={17} /> Evento de terror
               </Button>
@@ -400,9 +294,21 @@ export function Dashboard() {
             </header>
             {campaign.notes.length ? (
               <ul className="record-list">
-                {campaign.notes.slice(0, 3).map((note) => (
-                  <li key={note.id}>{note.body}</li>
-                ))}
+                {[...campaign.notes]
+                  .sort((a, b) =>
+                    (b.updatedAt ?? b.at).localeCompare(a.updatedAt ?? a.at),
+                  )
+                  .slice(0, 3)
+                  .map((note) => (
+                    <li key={note.id}>
+                      <Link
+                        className="record-note-link"
+                        to={"/anotacoes?note=" + encodeURIComponent(note.id)}
+                      >
+                        {noteTitle(note)}
+                      </Link>
+                    </li>
+                  ))}
               </ul>
             ) : (
               <p className="muted">Nenhuma anotação registrada.</p>
@@ -415,23 +321,16 @@ export function Dashboard() {
               <h2>
                 <Activity size={18} /> Medidores narrativos
               </h2>
+              <Link className="section-link" to="/medidores">
+                Ver medidores <ChevronRight size={14} />
+              </Link>
             </header>
             {campaign.meters.length ? (
               campaign.meters.map((meter) => (
-                <MeterRow
+                <MeterDisplay
                   key={meter.id}
                   meter={meter}
-                  adjust={(delta) =>
-                    safe(
-                      update(campaign.id, (current) => ({
-                        meters: current.meters.map((item) =>
-                          item.id === meter.id
-                            ? changeMeter(item, delta)
-                            : item,
-                        ),
-                      })),
-                    )
-                  }
+                  adjust={(delta) => safe(adjustMeter(meter.id, delta))}
                 />
               ))
             ) : (
@@ -443,11 +342,14 @@ export function Dashboard() {
               <h2>
                 <Radar size={18} /> Próximos acontecimentos
               </h2>
+              <Link className="section-link" to="/cronograma">
+                Ver cronograma <ChevronRight size={14} />
+              </Link>
             </header>
             {next.length ? (
               <ul className="timeline">
-                {next.map((item, index) => (
-                  <li key={index}>
+                {next.map((item) => (
+                  <li key={item.id}>
                     <span>Dia {item.day}</span>
                     {item.title}
                   </li>
@@ -534,36 +436,19 @@ export function Dashboard() {
       )}
       {dialog === "note" && (
         <Dialog title="Registrar anotação" close={() => setDialog(null)}>
-          <NoteForm campaign={campaign} complete={() => setDialog(null)} />
+          <NoteForm campaign={campaign} close={() => setDialog(null)} />
         </Dialog>
       )}
       {dialog === "event" && (
-        <Dialog title={campaign.eventTable} close={() => setDialog(null)}>
-          {event && (
-            <div className="event-result">
-              <span className="eyebrow">Resultado {event.index + 1}</span>
-              <p>{event.text}</p>
-            </div>
-          )}
-          <Button
-            variant="primary"
-            disabled={!campaign.events.length}
-            onClick={() => {
-              const index = randomIndex(campaign.events.length);
-              const text = campaign.events[index];
-              setEvent({ index, text });
-              safe(
-                update(campaign.id, (current) => ({
-                  activity: [
-                    { body: text, at: new Date().toISOString() },
-                    ...current.activity,
-                  ],
-                })),
-              );
-            }}
-          >
-            <Dices size={17} /> Sortear evento
-          </Button>
+        <Dialog
+          title={
+            campaign.eventTables.length === 1
+              ? campaign.eventTables[0].name
+              : "Eventos de terror"
+          }
+          close={() => setDialog(null)}
+        >
+          <DrawEvents campaign={campaign} />
         </Dialog>
       )}
     </div>

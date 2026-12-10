@@ -22,6 +22,21 @@ export default function Presentation() {
   const slide = readSlide(useSyncExternalStore(subscribe, getSnapshot));
   return (
     <main className="presentation">
+      {slide.kind === "narration" && (
+        <article>
+          <h1>{slide.title}</h1>
+          <p className="evidence-text">{slide.body}</p>
+        </article>
+      )}
+      {slide.kind === "meter" && (
+        <article>
+          <h1>{slide.title}</h1>
+          <strong className="projected-total" style={{ color: slide.color }}>
+            {slide.value} / {slide.max}
+          </strong>
+          {slide.stage && <p>{slide.stage}</p>}
+        </article>
+      )}
       {slide.kind === "evidence" && (
         <article>
           <p className="eyebrow">Evidência</p>

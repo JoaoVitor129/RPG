@@ -1,3 +1,4 @@
+import { unlinkNarrativeRecord } from "../../domain/narrativeLinks";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -152,6 +153,7 @@ function Roster({ campaign }: { campaign: Campaign }) {
             update(
               campaign.id,
               (current) => ({
+                ...unlinkNarrativeRecord(current, "agentIds", deleting.id),
                 agents: current.agents.filter(
                   (item) => item.id !== deleting.id,
                 ),

@@ -6,6 +6,73 @@ import { harvest } from "../seeds/harvest";
 import { IndexedCampaignRepository, OrdoDatabase } from "./database";
 import { upgradeLegacyCampaign } from "./migrations";
 
+it("migra sessões, o d12, cronograma e anotações do IndexedDB da Fase 3", async () => {
+  const name = "ordo-phase-three-" + makeId();
+  const previous = new Dexie(name);
+  previous
+    .version(3)
+    .stores({
+      campaigns: "id, status, createdAt",
+      metadata: "key",
+      publicMedia: "id",
+    });
+  const { eventTables, ...campaign } = harvest;
+  const oldNote = {
+    id: "antiga",
+    body: "Plano guardado",
+    at: "2026-12-10T12:00:00.000Z",
+  };
+  await previous.table("campaigns").add({
+    ...campaign,
+    events: eventTables[0].entries.map((item) => item.text),
+    eventTable: eventTables[0].name,
+    sessions: harvest.sessions.map(({ id, title, summary, objectives }) => ({
+      id,
+      title,
+      summary,
+      objectives,
+    })),
+    timeline: harvest.timeline.map(({ day, title }) => ({ day, title })),
+    notes: [oldNote],
+    meters: harvest.meters.map(({ id, name, stages }) => ({
+      id,
+      name,
+      value: 1,
+      history: [{ at: oldNote.at, value: 1 }],
+      stages: stages.map(({ name, consequence }) => ({ name, consequence })),
+    })),
+  });
+  await previous.table("metadata").add({ key: "harvest-v1" });
+  previous.close();
+  const db = new OrdoDatabase(name);
+  try {
+    const repo = new IndexedCampaignRepository(db);
+    await repo.initialize();
+    const [migrated] = await repo.list();
+    expect(migrated.activeSession).toBe(harvest.activeSession);
+    expect(migrated.sessions[0]).toMatchObject({ number: 1, scenes: [] });
+    expect(migrated.timeline[0]).toMatchObject({
+      id: "timeline-1",
+      status: "planned",
+    });
+    expect(migrated.eventTables[0].entries).toHaveLength(12);
+    expect(migrated.meters[0]).toMatchObject({
+      min: 0,
+      max: 5,
+      value: 1,
+      initial: 0,
+      history: [{ value: 1 }],
+    });
+    expect(migrated.notes[0]).toMatchObject({
+      ...oldNote,
+      favorite: false,
+      tags: [],
+    });
+  } finally {
+    await db.delete();
+  }
+});
+
 function legacyRecord() {
   return {
     ...harvest,
