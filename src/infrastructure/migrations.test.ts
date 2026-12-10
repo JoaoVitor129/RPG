@@ -6,16 +6,61 @@ import { harvest } from "../seeds/harvest";
 import { IndexedCampaignRepository, OrdoDatabase } from "./database";
 import { upgradeLegacyCampaign } from "./migrations";
 
-it("migra sessões, o d12, cronograma e anotações do IndexedDB da Fase 3", async () => {
-  const name = "ordo-phase-three-" + makeId();
+it("migra coordenadas, visibilidade de locais e pistas do IndexedDB da Fase 4", async () => {
+  const name = "ordo-phase-four-" + makeId();
   const previous = new Dexie(name);
   previous
-    .version(3)
+    .version(4)
     .stores({
       campaigns: "id, status, createdAt",
       metadata: "key",
       publicMedia: "id",
     });
+  const { maps, board, ...campaign } = harvest;
+  const oldLocations = maps[0].markers.map((item) => ({
+    id: item.locationId,
+    name: item.label,
+    x: item.x,
+    y: item.y,
+    hidden: item.hidden,
+  }));
+  expect(board.nodes).toHaveLength(16);
+  await previous
+    .table("campaigns")
+    .add({
+      ...campaign,
+      locations: oldLocations,
+      evidence: harvest.evidence.map((item, index) =>
+        index === 0 ? { ...item, revealed: true, discovered: true } : item,
+      ),
+    });
+  await previous.table("metadata").add({ key: "harvest-v1" });
+  previous.close();
+  const db = new OrdoDatabase(name);
+  try {
+    const repo = new IndexedCampaignRepository(db);
+    await repo.initialize();
+    const [migrated] = await repo.list();
+    expect(migrated.maps[0].markers).toHaveLength(12);
+    expect(
+      migrated.maps[0].markers.find((item) => item.locationId === "local-11")
+        ?.hidden,
+    ).toBe(true);
+    expect(migrated.board.edges).toHaveLength(18);
+    expect(migrated.evidence[0].revealed).toBe(true);
+  } finally {
+    await db.delete();
+  }
+});
+
+it("migra sessões, o d12, cronograma e anotações do IndexedDB da Fase 3", async () => {
+  const name = "ordo-phase-three-" + makeId();
+  const previous = new Dexie(name);
+  previous.version(3).stores({
+    campaigns: "id, status, createdAt",
+    metadata: "key",
+    publicMedia: "id",
+  });
   const { eventTables, ...campaign } = harvest;
   const oldNote = {
     id: "antiga",

@@ -10,6 +10,16 @@ const Presentation = lazy(
   () => import("../features/presentation/Presentation"),
 );
 const screens = {
+  "/mapas": lazy(() =>
+    import("../features/maps/MapsPage").then((module) => ({
+      default: module.MapsPage,
+    })),
+  ),
+  "/investigacao": lazy(() =>
+    import("../features/investigation/InvestigationPage").then((module) => ({
+      default: module.InvestigationPage,
+    })),
+  ),
   "/sessoes": lazy(() =>
     import("../features/sessions/SessionsPage").then((module) => ({
       default: module.SessionsPage,

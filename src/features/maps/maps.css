@@ -1,0 +1,223 @@
+.map-selector,
+.map-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.8fr);
+  gap: 14px;
+  align-items: start;
+}
+.map-main {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.map-workspace,
+.board-workspace {
+  overflow: hidden;
+  min-width: 0;
+}
+.canvas-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: #232028;
+  border-bottom: 1px solid #413640;
+}
+.canvas-toolbar .actions {
+  gap: 5px;
+}
+.canvas-toolbar .button-icon {
+  width: 34px;
+  min-height: 33px;
+}
+.canvas-zoom {
+  font-variant-numeric: tabular-nums;
+  min-width: 43px;
+  text-align: center;
+  color: #d3c4c7;
+  font-size: 0.75rem;
+}
+.map-viewport,
+.board-viewport {
+  width: 100%;
+  height: clamp(350px, 53vh, 650px);
+  position: relative;
+  overflow: hidden;
+  background: #100f13;
+  touch-action: none;
+}
+.board-viewport {
+  background: radial-gradient(ellipse at center, #241f23, #121016);
+}
+.map-viewport .konvajs-content,
+.board-viewport .konvajs-content {
+  touch-action: none;
+}
+.map-viewport.tool-pan,
+.board-viewport.tool-pan {
+  cursor: grab;
+}
+.map-viewport.tool-pan:active,
+.board-viewport.tool-pan:active {
+  cursor: grabbing;
+}
+.map-viewport.tool-hide,
+.map-viewport.tool-reveal,
+.map-viewport.tool-measure {
+  cursor: crosshair;
+}
+.canvas-status {
+  display: flex;
+  gap: 8px 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  min-height: 42px;
+  font-size: 0.74rem;
+  color: #baadb9;
+  border-top: 1px solid #3a323b;
+}
+.canvas-status label,
+.canvas-status strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.canvas-status label input {
+  width: 15px;
+  min-height: 0;
+  height: 15px;
+  padding: 0;
+  accent-color: #c65d68;
+}
+.canvas-status strong {
+  color: #ead6a6;
+}
+.map-expanded {
+  position: fixed;
+  z-index: 35;
+  inset: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.map-expanded .map-viewport {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+.map-expanded .canvas-toolbar,
+.map-expanded .canvas-status {
+  flex: none;
+}
+.map-placement button[aria-pressed="true"] {
+  background: #422933;
+  color: #f4c7d0;
+}
+.map-object-list {
+  max-height: 260px;
+  overflow: auto;
+}
+.map-object-list > li {
+  padding: 2px 0;
+}
+.map-object-list button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px;
+  border-radius: 5px;
+  text-align: left;
+  width: 100%;
+  min-height: 31px;
+  overflow-wrap: anywhere;
+}
+.map-object-list button:hover,
+.map-object-list button[aria-pressed="true"] {
+  background: #382732;
+  color: #f2d7dc;
+}
+.map-object-list svg {
+  color: #dc8994;
+}
+.board-edge-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.public-board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(235px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.public-nodes {
+  min-width: 0;
+  max-height: clamp(300px, 53vh, 650px);
+  overflow: auto;
+}
+.public-nodes p,
+.public-map-locations p {
+  margin-top: 4px;
+  color: #cabdc9;
+}
+.presentation .projected-map,
+.presentation .projected-board {
+  width: min(100%, 1400px);
+  max-width: none;
+  padding: clamp(12px, 2vw, 26px);
+}
+.presentation .projected-map h1,
+.presentation .projected-board h1 {
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  margin-bottom: 10px;
+}
+.presentation .projected-map .evidence-media img {
+  max-height: 66dvh;
+  display: block;
+}
+.public-map-locations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 0 12px;
+  margin-top: 12px;
+}
+@media (max-width: 850px) {
+  .map-layout,
+  .public-board-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map-viewport,
+  .board-viewport {
+    height: clamp(285px, 48vh, 460px);
+  }
+  .map-expanded .map-viewport {
+    height: auto;
+  }
+}
+@media (max-width: 595px) {
+  .canvas-toolbar {
+    padding-inline: 6px;
+  }
+  .canvas-toolbar .actions {
+    gap: 4px;
+  }
+  .canvas-toolbar .button-icon {
+    width: 33px;
+  }
+  .map-object-list {
+    max-height: 210px;
+  }
+}

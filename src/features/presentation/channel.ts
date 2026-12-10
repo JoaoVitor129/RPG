@@ -4,9 +4,27 @@ import type { RollEntry } from "../../domain/dice";
 import { orderedParticipants, type Combat } from "../../domain/combat";
 import { database } from "../../infrastructure/database";
 import { meterStage, type Meter } from "../../domain/narrative";
+import type { BattleMap, Location } from "../../domain/cartography";
+import { publicBoard, publicBoardSchema } from "../../domain/investigation";
+import type { Campaign } from "../../domain/campaign";
 
 const publicSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("black") }),
+  z.object({
+    kind: z.literal("map"),
+    campaignId: z.string(),
+    mapId: z.string(),
+    mediaId: z.string(),
+    title: z.string(),
+    locations: z.array(
+      z.object({ label: z.string(), description: z.string() }),
+    ),
+  }),
+  z.object({
+    kind: z.literal("board"),
+    campaignId: z.string(),
+    board: publicBoardSchema,
+  }),
   z.object({
     kind: z.literal("narration"),
     title: z.string(),
@@ -55,6 +73,7 @@ const publicSchema = z.discriminatedUnion("kind", [
 export type PublicSlide = z.infer<typeof publicSchema>;
 const storageKey = "ordo.public-slide";
 export const channelName = storageKey;
+let publication = 0;
 
 export function readSlide(
   value = localStorage.getItem(storageKey) ?? "",
@@ -66,13 +85,14 @@ export function readSlide(
   }
 }
 export function publish(slide: PublicSlide) {
+  publication++;
   const previous = readSlide();
   const serialized = JSON.stringify(publicSchema.parse(slide));
   localStorage.setItem(storageKey, serialized);
   if (
-    previous.kind === "evidence" &&
+    "mediaId" in previous &&
     previous.mediaId &&
-    (slide.kind !== "evidence" || slide.mediaId !== previous.mediaId)
+    (!("mediaId" in slide) || slide.mediaId !== previous.mediaId)
   ) {
     void database.publicMedia.delete(previous.mediaId).catch(() => undefined);
   }
@@ -80,6 +100,88 @@ export function publish(slide: PublicSlide) {
     const channel = new BroadcastChannel(channelName);
     channel.postMessage(serialized);
     channel.close();
+  }
+}
+
+export async function publishMap(
+  campaignId: string,
+  map: BattleMap,
+  locations: Location[],
+  refresh = false,
+) {
+  const before = localStorage.getItem(storageKey);
+  if (refresh) {
+    const slide = readSlide(before ?? "");
+    if (
+      slide.kind !== "map" ||
+      slide.campaignId !== campaignId ||
+      slide.mapId !== map.id
+    )
+      return;
+  }
+  const ticket = ++publication;
+  const { publicMapImage } = await import("../maps/mapArtwork");
+  const image = await publicMapImage(map, locations);
+  const current = () =>
+    ticket === publication && localStorage.getItem(storageKey) === before;
+  if (!current()) return;
+  const mediaId = crypto.randomUUID();
+  await database.publicMedia.put({
+    id: mediaId,
+    image: image.image,
+    document: null,
+  });
+  if (!current()) {
+    await database.publicMedia.delete(mediaId);
+    return;
+  }
+  try {
+    publish({
+      kind: "map",
+      campaignId,
+      mapId: map.id,
+      mediaId,
+      title: map.name,
+      locations: image.markers.map(({ label, description }) => ({
+        label,
+        description,
+      })),
+    });
+  } catch (error) {
+    await database.publicMedia.delete(mediaId);
+    throw error;
+  }
+}
+
+export function boardSlide(campaign: Campaign): PublicSlide {
+  return {
+    kind: "board",
+    campaignId: campaign.id,
+    board: publicBoard(campaign),
+  };
+}
+
+export async function synchronizeInvestigationViews(campaignId: string) {
+  const slide = readSlide();
+  if (
+    (slide.kind !== "map" && slide.kind !== "board") ||
+    slide.campaignId !== campaignId
+  )
+    return;
+  const campaign = await database.campaigns.get(campaignId);
+  if (!campaign) return;
+  const active = readSlide();
+  if (slide.kind === "board") {
+    if (active.kind === "board" && active.campaignId === campaign.id)
+      publish(boardSlide(campaign));
+  } else if (
+    active.kind === "map" &&
+    active.campaignId === campaign.id &&
+    active.mapId === slide.mapId
+  ) {
+    const map = campaign.maps.find((item) => item.id === active.mapId);
+    if (map) await publishMap(campaign.id, map, campaign.locations, true);
+    else publish({ kind: "black" });
   }
 }
 export function evidenceSlide(evidence: Evidence): PublicSlide {

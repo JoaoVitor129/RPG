@@ -1,6 +1,6 @@
 # Ordo — Central do Mestre
 
-Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.4 entrega a Fase 4 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
+Aplicação local para mestrar campanhas de Ordem Paranormal. A versão 0.5 entrega a Fase 5 e abre com **A Última Colheita**, uma campanha de horror folclórico em Santa Aurora, Minas Gerais.
 
 ## Executar
 
@@ -42,13 +42,21 @@ As habilidades podem registrar um acontecimento, alterar um recurso ou aplicar u
 
 O Ceifador recupera 15 PV no início do turno enquanto o Enigma estiver ativo. O mestre pode ajustar os valores de combate manualmente. Ao encerrar, pode levar o saldo de recursos e as condições permanentes dos agentes de volta às fichas.
 
+## Explorar mapas e investigar
+
+- Em **Mapas**, abra a planta esquemática de Santa Aurora ou adicione um mapa regional, urbano, de estabelecimento ou de combate. Envie uma imagem PNG, JPEG ou WebP ou use a base esquemática. Configure o grid e a distância de cada célula em **Editar mapa**.
+- Crie ou arraste marcadores e tokens no modo **Selecionar**. Use **Mover mapa** para navegar, os botões de zoom para aproximar e **Tela cheia** para ampliar a área útil. A ferramenta **Medir** usa dois pontos e a escala do grid.
+- Use **Ocultar região** ou **Revelar região** e marque dois cantos do retângulo. Os comandos de neblina permitem cobrir o mapa, limpar a cobertura ou desfazer a região mais recente. **Exibir mapa** envia a versão dos jogadores para a janela de apresentação.
+- Em **Investigação**, organize os nós arrastando-os e estabeleça relações com **Conectar nós**. A **Visão pública** mostra os nós revelados e as conexões públicas entre eles. Uma evidência vinculada também precisa estar revelada em **Evidências**. A opção **Exibir quadro** sincroniza essa visão com a apresentação.
+- Em **Evidências**, **Ver no mapa** abre o local vinculado. **Adicionar ao quadro** cria um nó inicialmente privado e **Ver no quadro** abre um vínculo existente.
+
 ## Regras configuráveis
 
 O teste de perícia usa o maior d20 entre tantos dados quanto o atributo. Com atributo zero, usa o menor de dois d20. O bônus da perícia é somado ao resultado escolhido. A ficha permite ajustar a expressão e a seleção manualmente para variações da mesa. O sucesso automático em 20 natural pode ser ligado ou desligado. No crítico, o multiplicador é aplicado à quantidade de dados da expressão de dano e o modificador é somado uma vez. Defesa, limites de PE, condições e demais valores dependentes da ficha são preenchidos pelo mestre.
 
 ## Backup de campanha
 
-Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, histórico, imagens, anexos e trilhas de cenas. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups das Fases 1 a 3 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
+Use **Exportar** na linha da campanha para baixar um arquivo `.ordo.json` com registros, mapas, quadro, histórico, imagens, anexos e trilhas de cenas. Em **Importar**, selecione o arquivo salvo para restaurar uma cópia com um ID distinto. Os backups das Fases 1 a 4 continuam compatíveis. Faça a exportação antes de limpar os dados do site ou trocar de perfil.
 
 ## Verificar
 
@@ -69,4 +77,4 @@ Quando a publicação for autorizada, coloque o código em um repositório GitHu
 
 ## Escopo e referências
 
-A Fase 4 inclui sessões, eventos, medidores, cronograma e anotações. Os mapas Konva e o quadro visual de investigação seguem no planejamento. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.
+A Fase 5 inclui os mapas em Konva, o quadro de investigação e sua integração com evidências. Consulte [TASKS.md](TASKS.md) para o planejamento, [ARCHITECTURE.md](ARCHITECTURE.md) para as decisões técnicas, [ART_DIRECTION.md](ART_DIRECTION.md) para a produção de assets e [SPEC.md](SPEC.md) para a especificação integral. Os medidores e as criaturas de Santa Aurora são homebrew.

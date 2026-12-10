@@ -1,5 +1,6 @@
 import { unlinkNarrativeRecord } from "../../domain/narrativeLinks";
 import { useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   Check,
   Eye,
@@ -7,6 +8,8 @@ import {
   FileText,
   Fingerprint,
   MonitorUp,
+  Network,
+  MapPin,
   Printer,
   Trash2,
 } from "lucide-react";
@@ -15,6 +18,7 @@ import { Button } from "../../components/ui/button";
 import { Dialog } from "../../components/ui/dialog";
 import { makeId, type Campaign } from "../../domain/campaign";
 import { evidenceSchema, type Evidence } from "../../domain/evidence";
+import { boardNodeSchema } from "../../domain/investigation";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { clearEvidenceSlide, publishEvidence } from "../presentation/channel";
 import { putById } from "../sheets/changes";
@@ -44,6 +48,8 @@ export function EvidencePage() {
   );
 }
 function EvidenceArchive({ campaign }: { campaign: Campaign }) {
+  const [params, setParams] = useSearchParams();
+  const focus = params.get("evidence");
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
   const [status, setStatus] = useState("");
@@ -58,6 +64,7 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
   const { update, feedback } = useWorkspace();
   const rows = campaign.evidence.filter(
     (record) =>
+      (!focus || record.id === focus) &&
       matches(
         query,
         record.title,
@@ -146,6 +153,9 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
             ),
           )}
         </TextSelect>
+        {focus && (
+          <Button onClick={() => setParams({})}>Ver todas as evidências</Button>
+        )}
         <TextSelect
           label="Estado"
           value={status}
@@ -291,6 +301,7 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
                 <MonitorUp size={15} /> Exibir
               </Button>
               <Button onClick={() => setPreview(record)}>Ampliar</Button>
+              <EvidenceLinks record={record} campaign={campaign} />
             </div>
           </article>
         ))}
@@ -370,5 +381,87 @@ function EvidenceArchive({ campaign }: { campaign: Campaign }) {
         />
       )}
     </div>
+  );
+}
+
+function EvidenceLinks({
+  record,
+  campaign,
+}: {
+  record: Evidence;
+  campaign: Campaign;
+}) {
+  const update = useWorkspace((state) => state.update);
+  const linked = campaign.board.nodes.find(
+    (item) => item.source?.kind === "evidence" && item.source.id === record.id,
+  );
+  const hasMap =
+    record.locationId &&
+    campaign.maps.some((map) =>
+      map.markers.some((marker) => marker.locationId === record.locationId),
+    );
+  return (
+    <>
+      {hasMap && (
+        <Button asChild>
+          <Link to={"/mapas?local=" + encodeURIComponent(record.locationId!)}>
+            <MapPin size={15} /> Ver no mapa
+          </Link>
+        </Button>
+      )}
+      {linked ? (
+        <Button asChild>
+          <Link to={"/investigacao?node=" + encodeURIComponent(linked.id)}>
+            <Network size={15} /> Ver no quadro
+          </Link>
+        </Button>
+      ) : (
+        <Button
+          onClick={() =>
+            safe(
+              update(
+                campaign.id,
+                (current) => {
+                  const item = current.evidence.find(
+                    (value) => value.id === record.id,
+                  );
+                  if (
+                    !item ||
+                    current.board.nodes.some(
+                      (node) =>
+                        node.source?.kind === "evidence" &&
+                        node.source.id === item.id,
+                    )
+                  )
+                    return {};
+                  const position = current.board.nodes.length % 40;
+                  const node = boardNodeSchema.parse({
+                    id: makeId(),
+                    title: item.title,
+                    kind:
+                      item.type === "Objeto" || item.type === "Símbolo"
+                        ? "object"
+                        : "document",
+                    x: 72 + (position % 5) * 260,
+                    y: 120 + Math.floor(position / 5) * 126,
+                    source: { kind: "evidence", id: item.id },
+                    publicText: item.publicText,
+                  });
+                  return {
+                    board: {
+                      ...current.board,
+                      nodes: [...current.board.nodes, node],
+                    },
+                  };
+                },
+                "Evidência adicionada ao quadro.",
+              ),
+            )
+          }
+        >
+          <Network size={15} /> Adicionar ao quadro
+        </Button>
+      )}
+    </>
   );
 }

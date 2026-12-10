@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CircleDot, MapPin } from "lucide-react";
+import { CircleDot } from "lucide-react";
 import type { Module } from "../../components/layout/modules";
 import { Button } from "../../components/ui/button";
 import { type Campaign } from "../../domain/campaign";
@@ -37,79 +36,8 @@ export function Records({ module }: { module: Module }) {
 
 function RecordsBody({ path, campaign }: { path: string; campaign: Campaign }) {
   const feedback = useWorkspace((state) => state.feedback);
-  const [location, setLocation] = useState<Campaign["locations"][number]>();
   const heading = (text: string) => <h2>{text}</h2>;
   switch (path) {
-    case "/mapas":
-      return campaign.locations.length ? (
-        <section className="panel panel-section map-panel">
-          <header className="section-head">
-            {heading(campaign.region || "Locais da campanha")}
-          </header>
-          <div className="schematic" aria-label="Mapa esquemático do mestre">
-            {campaign.locations.map((item) => (
-              <button
-                className={item.hidden ? "map-pin hidden-pin" : "map-pin"}
-                key={item.id}
-                style={{ left: item.x + "%", top: item.y + "%" }}
-                aria-label={item.name}
-                title={item.name}
-                onClick={() => setLocation(item)}
-              >
-                <MapPin size={17} />
-              </button>
-            ))}
-          </div>
-          {location && (
-            <div className="map-detail">
-              <h3>{location.name}</h3>
-              <p>
-                {location.hidden
-                  ? "Marcador exclusivo do mestre"
-                  : "Local da campanha"}
-              </p>
-            </div>
-          )}
-          <ul className="map-legend">
-            {campaign.locations.map((item) => (
-              <li key={item.id}>
-                <button onClick={() => setLocation(item)}>
-                  {item.name}
-                  {item.hidden ? " · oculto" : ""}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <p className="empty">Nenhum local cadastrado.</p>
-      );
-    case "/investigacao":
-      return campaign.revelations.length ? (
-        <section className="panel panel-section">
-          <header className="section-head">
-            {heading("Revelações do mestre")}
-          </header>
-          <div className="record-list">
-            {campaign.revelations.map((item) => (
-              <details key={item.title}>
-                <summary>{item.title}</summary>
-                <ul>
-                  {item.sources.map((source) => (
-                    <li key={source}>
-                      {campaign.evidence.find(
-                        (evidence) => evidence.id === source,
-                      )?.title ?? source}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-          </div>
-        </section>
-      ) : (
-        <p className="empty">Nenhuma revelação cadastrada.</p>
-      );
     case "/configuracoes":
       return (
         <section className="panel panel-section">

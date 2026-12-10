@@ -1,7 +1,10 @@
 import { create } from "zustand";
 import type { Campaign } from "../domain/campaign";
 import { repository, type CampaignChange } from "../infrastructure/database";
-import { publish } from "../features/presentation/channel";
+import {
+  publish,
+  synchronizeInvestigationViews,
+} from "../features/presentation/channel";
 
 type Workspace = {
   campaigns: Campaign[];
@@ -90,9 +93,31 @@ export const useWorkspace = create<Workspace>((set, get) => {
       }),
     update: (id, change, notice) =>
       run(async () => {
-        await repository.update(id, change);
+        let sync = false;
+        await repository.update(id, (current) => {
+          const patch = change(current);
+          sync = [
+            "maps",
+            "board",
+            "locations",
+            "evidence",
+            "agents",
+            "npcs",
+            "creatures",
+            "items",
+            "timeline",
+          ].some((key) => key in patch);
+          return patch;
+        });
         await refresh();
         if (notice) set({ notice });
+        if (sync)
+          await synchronizeInvestigationViews(id).catch(() => {
+            set({
+              notice:
+                "Dados salvos. Não foi possível atualizar a apresentação.",
+            });
+          });
       }),
     remove: (id) =>
       run(async () => {

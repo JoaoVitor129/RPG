@@ -50,6 +50,16 @@ export class OrdoDatabase extends Dexie {
         const table = transaction.table<Campaign, string>("campaigns");
         await table.bulkPut((await table.toArray()).map(upgradeLegacyCampaign));
       });
+    this.version(5)
+      .stores({
+        campaigns: "id, status, createdAt",
+        metadata: "key",
+        publicMedia: "id",
+      })
+      .upgrade(async (transaction) => {
+        const table = transaction.table<Campaign, string>("campaigns");
+        await table.bulkPut((await table.toArray()).map(upgradeLegacyCampaign));
+      });
   }
 }
 

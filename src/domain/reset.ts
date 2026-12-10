@@ -38,6 +38,14 @@ export function resetProgress(campaign: Campaign): Partial<Campaign> {
     rolls: [],
     combats: [],
     activity: [],
+    locations: campaign.locations.map((item) => ({
+      ...item,
+      status: "unknown",
+    })),
+    board: {
+      nodes: campaign.board.nodes.map((item) => ({ ...item, visible: false })),
+      edges: campaign.board.edges.map((item) => ({ ...item, visible: false })),
+    },
     eventTables: campaign.eventTables.map((table) => ({
       ...table,
       history: [],

@@ -1,6 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { channelName, readSlide } from "./channel";
 import { PublicEvidenceMedia } from "../evidence/media";
+const PublicBoardView = lazy(() =>
+  import("../investigation/BoardCanvas").then((module) => ({
+    default: module.PublicBoardView,
+  })),
+);
 
 function subscribe(sync: () => void) {
   window.addEventListener("storage", sync);
@@ -22,6 +27,37 @@ export default function Presentation() {
   const slide = readSlide(useSyncExternalStore(subscribe, getSnapshot));
   return (
     <main className="presentation">
+      {slide.kind === "map" && (
+        <article className="projected-map">
+          <h1>{slide.title}</h1>
+          <PublicEvidenceMedia
+            key={slide.mediaId}
+            mediaId={slide.mediaId}
+            title={slide.title}
+          />
+          {slide.locations.length > 0 && (
+            <ul
+              className="record-list public-map-locations"
+              aria-label="Locais revelados"
+            >
+              {slide.locations.map((place, index) => (
+                <li key={index}>
+                  <strong>{place.label}</strong>
+                  {place.description && <p>{place.description}</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      )}
+      {slide.kind === "board" && (
+        <article className="projected-board">
+          <h1>Quadro de investigação</h1>
+          <Suspense fallback={<p role="status">Carregando quadro…</p>}>
+            <PublicBoardView board={slide.board} />
+          </Suspense>
+        </article>
+      )}
       {slide.kind === "narration" && (
         <article>
           <h1>{slide.title}</h1>

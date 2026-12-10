@@ -14,6 +14,8 @@ import {
 import { rollEntrySchema } from "./dice";
 import { combatSchema } from "./combat";
 import { evidenceSchema } from "./evidence";
+import { defaultLegacyMap, locationSchema, mapSchema } from "./cartography";
+import { boardSchema, seedBoard } from "./investigation";
 import {
   legacyEvents,
   sessionSchema,
@@ -26,13 +28,6 @@ export { changeMeter, periods, type Meter } from "./narrative";
 import { periods } from "./narrative";
 export type { Evidence } from "./evidence";
 
-const location = z.object({
-  id,
-  name,
-  x: count.max(100),
-  y: count.max(100),
-  hidden: z.boolean(),
-});
 const campaignRecord = z
   .object({
     id,
@@ -59,7 +54,9 @@ const campaignRecord = z
     items: z.array(itemSchema).default([]),
     rolls: z.array(rollEntrySchema).default([]),
     combats: z.array(combatSchema).default([]),
-    locations: z.array(location),
+    locations: z.array(locationSchema),
+    maps: z.array(mapSchema).default([]),
+    board: boardSchema.prefault({}),
     meters: z.array(meterSchema),
     eventTables: z.array(eventTableSchema).default([]),
     timeline: z.array(timelineSchema),
@@ -97,6 +94,7 @@ const campaignRecord = z
       "rolls",
       "combats",
       "locations",
+      "maps",
       "meters",
       "timeline",
       "eventTables",
@@ -135,9 +133,13 @@ function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function addNarrativeDefaults(value: unknown): unknown {
+function normalizeLegacyRecords(value: unknown): unknown {
   if (!record(value)) return value;
   const next = { ...value };
+  if (!("maps" in value) && Array.isArray(value.locations))
+    next.maps = defaultLegacyMap(value.locations);
+  if (!("board" in value))
+    next.board = seedBoard(value.evidence, value.revelations);
   if (Array.isArray(value.sessions)) {
     const used = new Set(
       value.sessions.flatMap((session) =>
@@ -197,14 +199,20 @@ function addNarrativeDefaults(value: unknown): unknown {
 }
 
 export const campaignSchema = z.preprocess(
-  addNarrativeDefaults,
+  normalizeLegacyRecords,
   campaignRecord,
 );
 export type Campaign = z.infer<typeof campaignSchema>;
 
 export const campaignEnvelope = z.object({
   format: z.literal("ordo-campaign"),
-  version: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
+  version: z.union([
+    z.literal(1),
+    z.literal(2),
+    z.literal(3),
+    z.literal(4),
+    z.literal(5),
+  ]),
   campaign: z.unknown(),
 });
 export const makeId = () => crypto.randomUUID();
@@ -236,6 +244,8 @@ export function blankCampaign(): Campaign {
     rolls: [],
     combats: [],
     locations: [],
+    maps: [],
+    board: { nodes: [], edges: [] },
     meters: [],
     eventTables: [],
     timeline: [],
@@ -261,14 +271,14 @@ export function parseCampaign(
   upgradeLegacy = (entry: unknown) => campaignSchema.parse(entry),
 ): Campaign {
   const envelope = campaignEnvelope.parse(JSON.parse(file));
-  return envelope.version < 4
+  return envelope.version < 5
     ? upgradeLegacy(envelope.campaign)
     : campaignSchema.parse(envelope.campaign);
 }
 
 export function serializeCampaign(campaign: Campaign): string {
   return JSON.stringify(
-    { format: "ordo-campaign", version: 4, campaign },
+    { format: "ordo-campaign", version: 5, campaign },
     null,
     2,
   );
