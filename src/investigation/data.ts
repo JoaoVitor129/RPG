@@ -45,7 +45,7 @@ export const places: Place[] = [
   },
   { id: "entrada", name: "Entrada da cidade" },
   { id: "cemiterio", name: "Cemitério" },
-  { id: "casa", name: "Casa abandonada do fundador" },
+  { id: "casa", name: "Casa abandonada do fundador", point: { x: 61, y: 30 } },
   { id: "arvore", name: "Árvore ancestral" },
 ];
 export const clues: Clue[] = [

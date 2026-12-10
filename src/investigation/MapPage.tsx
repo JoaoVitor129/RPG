@@ -111,7 +111,9 @@ export function MapPage({
                     }}
                     onClick={() => select(item.id)}
                   >
-                    <span aria-hidden="true">{index + 1}</span>
+                    <span aria-hidden="true">
+                      {item.id === "casa" ? "11" : index + 1}
+                    </span>
                     <span className="map-tip" aria-hidden="true">
                       {item.name}
                     </span>
@@ -162,6 +164,9 @@ export function MapPage({
             </header>
             {!place.point && (
               <p className="subtle">Local sem indicação na ilustração.</p>
+            )}
+            {place.id === "casa" && (
+              <p className="subtle">Posição aproximada do cadastro anterior.</p>
             )}
             <Interviews place={place.id} {...discovery} />
             <h3>Pistas no local</h3>

@@ -1,5 +1,34 @@
 import { expect, test } from "@playwright/test";
 
+test("abre a casa abandonada pelo mapa e mantém a Prefeitura separada", async ({
+  page,
+}) => {
+  await page.goto("/#/mapa");
+  await page
+    .getByRole("button", { name: "Prefeitura (Casa Valença)", exact: true })
+    .click();
+  await expect(
+    page.getByRole("complementary", { name: "Prefeitura (Casa Valença)" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Casa abandonada do fundador", exact: true })
+    .click();
+  const house = page.getByRole("complementary", {
+    name: "Casa abandonada do fundador",
+    exact: true,
+  });
+  await house.getByRole("button", { name: /Abrir P10/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Visualizador P10" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(house.getByRole("button", { name: /Abrir P12/ })).toBeVisible();
+  await house
+    .getByRole("link", { name: "Abrir foto na visão do mestre" })
+    .click();
+  await expect(page.getByLabel("Imagem do mestre")).toHaveValue("foto-mansao");
+});
+
 test("abre uma pista pelo ponto da foto do mestre e retorna à mesma planta", async ({
   page,
   context,
