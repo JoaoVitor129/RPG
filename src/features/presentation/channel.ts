@@ -1,0 +1,37 @@
+import { z } from "zod";
+import type { Evidence } from "../../domain/campaign";
+
+const publicSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("black") }),
+  z.object({
+    kind: z.literal("evidence"),
+    title: z.string(),
+    body: z.string(),
+  }),
+]);
+export type PublicSlide = z.infer<typeof publicSchema>;
+const storageKey = "ordo.public-slide";
+export const channelName = storageKey;
+
+export function readSlide(
+  value = localStorage.getItem(storageKey) ?? "",
+): PublicSlide {
+  try {
+    return publicSchema.parse(JSON.parse(value));
+  } catch {
+    return { kind: "black" };
+  }
+}
+export function publish(slide: PublicSlide) {
+  const serialized = JSON.stringify(publicSchema.parse(slide));
+  localStorage.setItem(storageKey, serialized);
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel(channelName);
+  channel.postMessage(serialized);
+  channel.close();
+}
+export function evidenceSlide(evidence: Evidence): PublicSlide {
+  return evidence.revealed
+    ? { kind: "evidence", title: evidence.title, body: evidence.publicText }
+    : { kind: "black" };
+}
