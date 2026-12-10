@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { Shell } from "../components/layout/Shell";
 import { modules } from "../components/layout/modules";
 import { Dashboard } from "../features/dashboard/Dashboard";
+import { MasterTable } from "../features/dashboard/MasterTable";
 import { Campaigns } from "../features/campaigns/Campaigns";
 import { Records } from "../features/records/Records";
 
@@ -94,11 +95,12 @@ export function App() {
         }
       />
       <Route element={<Shell />}>
-        <Route index element={<Dashboard />} />
+        <Route index element={<MasterTable />} />
+        <Route path="painel" element={<Dashboard />} />
         <Route path="campanhas" element={<Campaigns />} />
         {modules
           .filter(
-            (module) => module.path !== "/" && module.path !== "/campanhas",
+            (module) => !["/", "/painel", "/campanhas"].includes(module.path),
           )
           .map((module) => {
             const Screen = screens[module.path as keyof typeof screens];

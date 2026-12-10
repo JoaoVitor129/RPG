@@ -15,7 +15,8 @@ Abra a URL Local informada pelo Vite. A aplicação usa IndexedDB no perfil do n
 
 ## Usar em mesa
 
-- No celular, use a barra inferior para abrir Central, Sessões, Combate e Mapas. Toque em **Mais** para acessar os demais módulos e as configurações.
+- No celular, use a barra inferior para abrir Mesa, Pistas, Combate e Mapas. Toque em **Mais** para acessar os demais módulos e as configurações.
+- A tela inicial de **A Última Colheita** reúne os sete acontecimentos, com instruções para o mestre, locais das pistas e fichas de combate. Use **Controles da mesa** para acessar o painel de medidores e horário.
 - Selecione a campanha e a sessão pela barra superior ou pela página de sessões.
 - Altere suspeita e manifestação no dashboard. Avance o período ou o dia dentro do ciclo.
 - Use `Ctrl+K` para buscar registros, `Ctrl+Shift+D` para abrir os dados, `Ctrl+Shift+E` para abrir os eventos de terror e `Ctrl+Shift+M` para abrir o mapa.

@@ -7,7 +7,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
-  CalendarDays,
+  Fingerprint,
   LayoutDashboard,
   Map,
   Swords,
@@ -30,8 +30,8 @@ import { DiceForm } from "../../features/records/DiceForm";
 import { orderedSessions, noteTitle } from "../../domain/narrative";
 
 const mobileShortcuts = [
-  ["/", "Central", LayoutDashboard],
-  ["/sessoes", "Sessões", CalendarDays],
+  ["/", "Mesa", LayoutDashboard],
+  ["/evidencias", "Pistas", Fingerprint],
   ["/combate", "Combate", Swords],
   ["/mapas", "Mapas", Map],
 ] as const;

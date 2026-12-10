@@ -8,7 +8,7 @@ test("restaura um backup como cópia, preservando o progresso da campanha aberta
   await page.getByRole("button", { name: "Baixar backup" }).click();
   const file = await (await pending).path();
   if (!file) throw new Error("Backup não baixado.");
-  await page.goto("/");
+  await page.goto("/#/painel");
   await page
     .getByRole("button", { name: "Aumentar Suspeita dos moradores" })
     .click();
@@ -24,7 +24,7 @@ test("restaura um backup como cópia, preservando o progresso da campanha aberta
       exact: true,
     }),
   ).toBeVisible();
-  await page.goto("/");
+  await page.goto("/#/painel");
   await expect(page.getByText("Curiosidade", { exact: true })).toBeVisible();
 });
 

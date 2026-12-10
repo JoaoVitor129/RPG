@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("carrega o seed e persiste os controles de mesa", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#/painel");
   await expect(
     page.getByRole("heading", { name: "A Última Colheita" }),
   ).toBeVisible();

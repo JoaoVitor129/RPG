@@ -7,6 +7,7 @@ import {
   type Campaign,
 } from "../domain/campaign";
 import { harvest } from "../seeds/harvest";
+import { harvestCombatNpcs } from "../seeds/harvestTable";
 import assetUrl from "../seeds/harvestIllustrations.json?url";
 import {
   installHarvestIllustrations,
@@ -90,11 +91,25 @@ export class IndexedCampaignRepository implements CampaignRepository {
       this.db.campaigns,
       this.db.metadata,
       async () => {
-        if (await this.db.metadata.get("harvest-v1")) return;
-        if (!(await this.db.campaigns.get(harvest.id))) {
-          await this.db.campaigns.add(campaignSchema.parse(harvest));
+        if (!(await this.db.metadata.get("harvest-v1"))) {
+          if (!(await this.db.campaigns.get(harvest.id))) {
+            await this.db.campaigns.add(campaignSchema.parse(harvest));
+          }
+          await this.db.metadata.add({ key: "harvest-v1" });
         }
-        await this.db.metadata.add({ key: "harvest-v1" });
+        const key = "harvest-combat-npcs-v1";
+        if (await this.db.metadata.get(key)) return;
+        const current = await this.db.campaigns.get(harvest.id);
+        if (
+          current?.npcs.some((npc) => !npc.combat && harvestCombatNpcs[npc.id])
+        ) {
+          const npcs = current.npcs.map((npc) => ({
+            ...npc,
+            combat: npc.combat ?? harvestCombatNpcs[npc.id] ?? null,
+          }));
+          await this.db.campaigns.update(current.id, { npcs });
+        }
+        await this.db.metadata.add({ key });
       },
     );
     const key = "harvest-illustrations-v1";

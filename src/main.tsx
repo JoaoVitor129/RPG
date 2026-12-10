@@ -9,6 +9,7 @@ import "./features/evidence/evidence.css";
 import "./features/sessions/narrative.css";
 import "./features/maps/maps.css";
 import "./app/mobile.css";
+import "./app/master-table.css";
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

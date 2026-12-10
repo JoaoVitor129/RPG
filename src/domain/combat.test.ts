@@ -61,7 +61,7 @@ describe("combate", () => {
       [agent, npc],
       clock,
     );
-    const values = [4, 10, 10];
+    const values = [4, 10, 8];
     const rolled = rollInitiatives(combat, [agent.id, npc.id], clock, () =>
       values.shift()!,
     );

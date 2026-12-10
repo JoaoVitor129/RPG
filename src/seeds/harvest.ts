@@ -1,6 +1,7 @@
 import { campaignSchema } from "../domain/campaign";
 import { harvestBestiary } from "./harvestBestiary";
 import { harvestEvidenceContext } from "./harvestEvidence";
+import { harvestCombatNpcs } from "./harvestTable";
 
 const stages = (items: [string, string][]) =>
   items.map(([name, consequence]) => ({ name, consequence }));
@@ -116,7 +117,7 @@ export const harvest = campaignSchema.parse({
       secret:
         "Dificulta a saída de viajantes marcados e guarda pertences de desaparecidos.",
     },
-  ],
+  ].map((npc) => ({ ...npc, combat: harvestCombatNpcs[npc.id] ?? null })),
   evidence: [
     [
       "cartazes",

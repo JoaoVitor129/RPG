@@ -37,7 +37,7 @@ test("conduz um combate com iniciativa, regeneração, Enigma, retorno de turno 
   page,
   context,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/painel");
   await page
     .getByRole("link", { name: "Iniciar combate", exact: true })
     .click();
@@ -176,7 +176,7 @@ test("edita e filtra evidência e expõe anexos autorizados sem segredos", async
 test("confirma o reset da campanha preservando o conteúdo", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/#/painel");
   await page.getByRole("button", { name: "Avançar dia", exact: true }).click();
   await page
     .getByRole("button", { name: "Aumentar Suspeita dos moradores" })

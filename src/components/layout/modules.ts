@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 
 export const modules = [
-  { path: "/", label: "Dashboard", icon: LayoutDashboard, group: "Central" },
+  { path: "/", label: "Mesa", icon: LayoutDashboard, group: "Central" },
+  { path: "/painel", label: "Dashboard", icon: Activity, group: "Ferramentas" },
   {
     path: "/campanhas",
     label: "Campanhas",
