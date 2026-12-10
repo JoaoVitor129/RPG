@@ -51,6 +51,7 @@ import { RollBreakdown } from "../records/DiceForm";
 import { CampaignRequired, ModuleHeading, NoRecords } from "../sheets/shared";
 import { AddActor, InitiativeForm, type Change } from "./CombatForms";
 import { ParticipantPanel } from "./ParticipantPanel";
+import { harvestEncounters } from "../../seeds/harvestScript";
 
 export function CombatPage() {
   const campaign = useCampaign();
@@ -74,6 +75,13 @@ function CampaignCombat({ campaign }: { campaign: Campaign }) {
     (item) => item.frame.status === "ended",
   );
   const showCreate = !combat && (create || params.get("novo") === "1");
+  const encounter = harvestEncounters[params.get("dia") ?? ""];
+  const suggestedNpcs = campaign.npcs.filter(
+    (npc) => encounter?.npcs.includes(npc.id) && npc.combat,
+  );
+  const suggestedBoss =
+    encounter?.boss &&
+    campaign.creatures.find((creature) => creature.id === "ceifador");
   const closeCreate = () => {
     setCreate(false);
     if (params.has("novo")) setParams({}, { replace: true });
@@ -195,14 +203,21 @@ function CampaignCombat({ campaign }: { campaign: Campaign }) {
                   )
                     throw new Error("Já existe um combate ativo.");
                   const next = createCombat(title, current.activeSession);
-                  const ready = data.has("agents")
-                    ? addActors(
-                        next,
-                        current.agents.map((record) =>
+                  const ready = addActors(next, [
+                    ...current.npcs
+                      .filter((npc) => data.has("npc-" + npc.id) && npc.combat)
+                      .map((record) => snapshotActor({ kind: "npc", record })),
+                    ...current.creatures
+                      .filter((creature) => data.has("creature-" + creature.id))
+                      .map((record) =>
+                        snapshotActor({ kind: "creature", record }),
+                      ),
+                    ...(data.has("agents")
+                      ? current.agents.map((record) =>
                           snapshotActor({ kind: "agent", record }),
-                        ),
-                      )
-                    : next;
+                        )
+                      : []),
+                  ]);
                   return { combats: [...current.combats, ready] };
                 },
                 "Combate preparado.",
@@ -212,15 +227,30 @@ function CampaignCombat({ campaign }: { campaign: Campaign }) {
             <TextField
               name="title"
               label="Nome do combate"
-              defaultValue="Novo combate"
+              defaultValue={encounter?.title ?? "Novo combate"}
               required
               maxLength={120}
               autoFocus
             />
+            {suggestedNpcs.map((npc) => (
+              <Check
+                key={npc.id}
+                name={"npc-" + npc.id}
+                label={npc.name}
+                defaultChecked
+              />
+            ))}
+            {suggestedBoss && (
+              <Check
+                name={"creature-" + suggestedBoss.id}
+                label={suggestedBoss.name}
+                defaultChecked
+              />
+            )}
             <Check
               name="agents"
               label="Adicionar todos os agentes da campanha"
-              defaultChecked={campaign.agents.length > 0}
+              disabled={!campaign.agents.length}
             />
           </EditForm>
         </Dialog>

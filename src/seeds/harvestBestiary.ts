@@ -21,7 +21,7 @@ export const harvestBestiary = {
         test: "Reflexos",
         difficulty: 20,
         description:
-          "Alcance curto. Falha aplica agarrado. Defina duração e forma de escapar para a mesa.",
+          "Alcance curto, um alvo. Na falha fica agarrado. O alvo pode gastar uma ação e tentar Atletismo DT 20 para se soltar.",
       },
       {
         name: "Voz dos Mortos",

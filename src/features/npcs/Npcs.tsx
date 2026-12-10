@@ -15,9 +15,17 @@ import {
   TextSelect,
 } from "../../components/shared/forms";
 import { makeId, type Campaign } from "../../domain/campaign";
-import { npcSchema, npcStatuses, type Npc } from "../../domain/sheets";
+import {
+  attributes,
+  blankAttributes,
+  npcSchema,
+  npcStatuses,
+  type Attribute,
+  type Npc,
+} from "../../domain/sheets";
 import { useCampaign, useWorkspace } from "../../stores/workspace";
 import {
+  AttributeFields,
   CampaignRequired,
   DataRows,
   DeleteDialog,
@@ -26,6 +34,7 @@ import {
   ModuleHeading,
   NoRecords,
   Portrait,
+  readAttributes,
   SearchField,
 } from "../sheets/shared";
 import { putById } from "../sheets/changes";
@@ -207,6 +216,19 @@ function NpcRecords({ campaign }: { campaign: Campaign }) {
                     ["PV", npc.combat.hp],
                     ["Defesa", npc.combat.defense],
                     ["Iniciativa", npc.combat.initiative],
+                    [
+                      "Deslocamento",
+                      npc.combat.movement === null
+                        ? null
+                        : npc.combat.movement + " m",
+                    ],
+                    ...Object.entries(npc.combat.attributes).map(
+                      ([key, value]) =>
+                        [attributes[key as Attribute], value] as [
+                          string,
+                          number | null,
+                        ],
+                    ),
                     ["Ações", npc.combat.actions],
                   ]}
                 />
@@ -389,7 +411,18 @@ function NpcEditor({
               min={0}
               defaultValue={npc.combat?.defense ?? undefined}
             />
+            <TextField
+              label="Deslocamento (m)"
+              name="movement"
+              type="number"
+              min={0}
+              step="any"
+              defaultValue={npc.combat?.movement ?? undefined}
+            />
           </div>
+          <AttributeFields
+            scores={npc.combat?.attributes ?? blankAttributes()}
+          />
           <TextField
             label="Iniciativa"
             name="initiative"
@@ -423,8 +456,11 @@ function NpcEditor({
         npcIds: data.getAll("npcs"),
         combat: data.has("combat")
           ? {
+              ...npc.combat,
               hp: numberField(data, "hp"),
               defense: numberField(data, "defense"),
+              movement: numberField(data, "movement"),
+              attributes: readAttributes(data),
               initiative: field(data, "initiative"),
               actions: field(data, "actions"),
             }

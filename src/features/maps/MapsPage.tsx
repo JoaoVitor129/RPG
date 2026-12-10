@@ -342,72 +342,75 @@ function MapWork({
                 ),
               )
             }
+            fogControls={
+              <div
+                className="canvas-toolbar map-fog-bar"
+                role="group"
+                aria-label="Neblina de guerra"
+              >
+                <span className="muted">
+                  {map.fog.areas.length}{" "}
+                  {map.fog.areas.length === 1 ? "região" : "regiões"}
+                </span>
+                <div className="actions">
+                  <Button
+                    onClick={() =>
+                      safe(
+                        change(
+                          (current) => ({
+                            ...current,
+                            fog: { base: "hidden", areas: [] },
+                          }),
+                          "Mapa coberto.",
+                        ),
+                      )
+                    }
+                  >
+                    Cobrir mapa
+                  </Button>
+                  <Button
+                    onClick={() =>
+                      safe(
+                        change(
+                          (current) => ({
+                            ...current,
+                            fog: { base: "clear", areas: [] },
+                          }),
+                          "Neblina removida.",
+                        ),
+                      )
+                    }
+                  >
+                    Limpar neblina
+                  </Button>
+                  <Button
+                    disabled={!map.fog.areas.length}
+                    onClick={() =>
+                      safe(
+                        change(
+                          (current) => ({
+                            ...current,
+                            fog: {
+                              ...current.fog,
+                              areas: current.fog.areas.slice(0, -1),
+                            },
+                          }),
+                          "Região desfeita.",
+                        ),
+                      )
+                    }
+                  >
+                    <RotateCcw size={15} /> Desfazer região
+                  </Button>
+                </div>
+              </div>
+            }
           />
-          <section className="panel panel-section">
-            <header className="section-head">
-              <h2>Neblina de guerra</h2>
-              <span className="eyebrow">
-                {map.fog.areas.length}{" "}
-                {map.fog.areas.length === 1 ? "região" : "regiões"}
-              </span>
-            </header>
-            <div className="actions">
-              <Button
-                onClick={() =>
-                  safe(
-                    change(
-                      (current) => ({
-                        ...current,
-                        fog: { base: "hidden", areas: [] },
-                      }),
-                      "Mapa coberto.",
-                    ),
-                  )
-                }
-              >
-                Cobrir mapa
-              </Button>
-              <Button
-                onClick={() =>
-                  safe(
-                    change(
-                      (current) => ({
-                        ...current,
-                        fog: { base: "clear", areas: [] },
-                      }),
-                      "Neblina removida.",
-                    ),
-                  )
-                }
-              >
-                Limpar neblina
-              </Button>
-              <Button
-                disabled={!map.fog.areas.length}
-                onClick={() =>
-                  safe(
-                    change(
-                      (current) => ({
-                        ...current,
-                        fog: {
-                          ...current.fog,
-                          areas: current.fog.areas.slice(0, -1),
-                        },
-                      }),
-                      "Região desfeita.",
-                    ),
-                  )
-                }
-              >
-                <RotateCcw size={15} /> Desfazer região
-              </Button>
-            </div>
-            {map.notes && (
-              <Fields title="Anotações do mapa">
-                <p className="evidence-text">{map.notes}</p>
-              </Fields>
-            )}
-          </section>
+          {map.notes && (
+            <Fields title="Anotações do mapa">
+              <p className="evidence-text">{map.notes}</p>
+            </Fields>
+          )}
         </div>
         <aside className="map-main">
           <section className="panel panel-section">

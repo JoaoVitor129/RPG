@@ -217,7 +217,7 @@ export function snapshotActor(
   );
   const score = agent
     ? agent.attributes[initiativeSkill?.attribute ?? "agi"]
-    : creature?.attributes.agi;
+    : (creature?.attributes.agi ?? npc?.combat?.attributes?.agi);
   const initiative =
     score !== undefined && score !== null
       ? skillPool(score, initiativeSkill?.bonus ?? 0)
@@ -241,10 +241,12 @@ export function snapshotActor(
       dodge: agent?.dodge ?? null,
       block: agent?.block ?? null,
     },
-    attacks: (creature?.actions ?? []).map((action) => ({
-      ...action,
-      id: uid(),
-    })),
+    attacks: (creature?.actions ?? npc?.combat?.attacks ?? []).map(
+      (action) => ({
+        ...action,
+        id: uid(),
+      }),
+    ),
     abilities: (creature?.passives ?? []).map((passive) => ({
       id: uid(),
       name: passive.name,

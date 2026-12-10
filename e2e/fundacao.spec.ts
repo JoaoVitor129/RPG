@@ -80,7 +80,7 @@ test("cria, edita, arquiva, restaura e reimporta uma campanha isolada", async ({
   await page
     .getByLabel("Campanha ativa", { exact: true })
     .selectOption({ label: "A Última Colheita" });
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.goto("/#/painel");
   await expect(
     page.getByRole("heading", { name: "Agentes em campo" }),
   ).toBeVisible();

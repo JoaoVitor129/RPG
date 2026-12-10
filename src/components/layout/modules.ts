@@ -83,5 +83,4 @@ export const modules = [
     group: "Ferramentas",
   },
 ];
-export const groups = ["Central", "Registros", "Operações", "Ferramentas"];
 export type Module = (typeof modules)[number];

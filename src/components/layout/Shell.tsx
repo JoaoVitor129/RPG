@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { Button } from "../ui/button";
 import { Dialog } from "../ui/dialog";
-import { groups, modules } from "./modules";
+import { modules } from "./modules";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
 import { DiceForm } from "../../features/records/DiceForm";
 import { orderedSessions, noteTitle } from "../../domain/narrative";
@@ -35,6 +35,18 @@ const mobileShortcuts = [
   ["/combate", "Combate", Swords],
   ["/mapas", "Mapas", Map],
 ] as const;
+const masterPaths = [
+  "/",
+  "/mapas",
+  "/evidencias",
+  "/npcs",
+  "/combate",
+  "/anotacoes",
+  "/configuracoes",
+];
+const masterModules = masterPaths.flatMap((path) =>
+  modules.filter((module) => module.path === path),
+);
 
 export function Brand() {
   return (
@@ -207,25 +219,20 @@ export function Shell() {
           </Button>
         </div>
         <nav className="navigation" aria-label="Navegação principal">
-          {groups.map((group) => (
-            <div className="nav-group" key={group}>
-              <p>{group}</p>
-              {modules
-                .filter((item) => item.group === group)
-                .map((item) => (
-                  <NavLink
-                    end={item.path === "/"}
-                    to={item.path}
-                    key={item.path}
-                    title={item.label}
-                    onClick={() => setMobile(false)}
-                  >
-                    <item.icon size={16} strokeWidth={1.75} />
-                    <span>{item.label}</span>
-                  </NavLink>
-                ))}
-            </div>
-          ))}
+          <div className="nav-group">
+            {masterModules.map((item) => (
+              <NavLink
+                end={item.path === "/"}
+                to={item.path}
+                key={item.path}
+                title={item.label}
+                onClick={() => setMobile(false)}
+              >
+                <item.icon size={16} strokeWidth={1.75} />
+                <span>{item.label}</span>
+              </NavLink>
+            ))}
+          </div>
         </nav>
         <div className="sidebar-foot">
           <span className="local-dot" />

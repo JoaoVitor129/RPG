@@ -34,7 +34,13 @@ import {
   type Location,
   type MapPoint,
 } from "../../domain/cartography";
-import { canvasFor, drawGrid, fogMask, mapBackground } from "./mapArtwork";
+import {
+  canvasFor,
+  drawGrid,
+  fogMask,
+  illustratedMapLeft,
+  mapBackground,
+} from "./mapArtwork";
 import { useCanvasViewport } from "./useCanvasViewport";
 
 export type MapTarget = { kind: "marker" | "token"; id: string };
@@ -64,6 +70,7 @@ export function MapCanvas({
   move,
   place,
   fogChange,
+  fogControls,
 }: {
   map: BattleMap;
   locations: Location[];
@@ -73,8 +80,16 @@ export function MapCanvas({
   move: (item: MapTarget, point: MapPoint) => void;
   place: (kind: Placement, point: MapPoint) => void;
   fogChange: (area: FogArea) => void;
+  fogControls?: React.ReactNode;
 }) {
-  const view = useCanvasViewport(map);
+  const [fullArt, setFullArt] = useState(false);
+  const legendWidth = illustratedMapLeft(map);
+  const left = fullArt ? 0 : legendWidth;
+  const view = useCanvasViewport({
+    width: map.width,
+    height: map.height,
+    left,
+  });
   const group = useRef<Konva.Group>(null);
   const [tool, setTool] = useState<Tool>("select");
   const [expanded, setExpanded] = useState(false);
@@ -134,7 +149,7 @@ export function MapCanvas({
     const pointer = view.pointer(group.current);
     if (
       !pointer ||
-      pointer.x < 0 ||
+      pointer.x < left ||
       pointer.y < 0 ||
       pointer.x > width ||
       pointer.y > height
@@ -247,6 +262,7 @@ export function MapCanvas({
           </Button>
         </div>
       </div>
+      {fogControls}
       <div
         ref={view.ref}
         className={"map-viewport tool-" + current}
@@ -274,7 +290,8 @@ export function MapCanvas({
               y={view.offset.y}
               scaleX={view.scale}
               scaleY={view.scale}
-              clipWidth={width}
+              clipX={left}
+              clipWidth={width - left}
               clipHeight={height}
               draggable={!placing && current === "pan"}
               onDragEnd={view.panEnd}
@@ -325,7 +342,7 @@ export function MapCanvas({
                       onDragEnd={(event) => {
                         if (!canSelect) return;
                         const point = percentagePoint(map, {
-                          x: event.target.x(),
+                          x: Math.max(left, event.target.x()),
                           y: event.target.y(),
                         });
                         event.target.position(worldPoint(map, point));
@@ -405,6 +422,18 @@ export function MapCanvas({
           />{" "}
           Ver neblina
         </label>
+        {legendWidth > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setFullArt(!fullArt);
+              view.reset();
+              chooseTool(current);
+            }}
+          >
+            {fullArt ? "Ocultar legenda impressa" : "Ver arte original"}
+          </button>
+        )}
       </footer>
     </section>
   );

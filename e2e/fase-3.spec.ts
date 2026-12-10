@@ -107,7 +107,7 @@ test("conduz um combate com iniciativa, regeneração, Enigma, retorno de turno 
   await expect(
     players.getByRole("heading", { name: "Confronto no pomar" }),
   ).toHaveCount(0);
-  await page.getByRole("link", { name: "Bestiário", exact: true }).click();
+  await page.goto("/#/bestiario");
   const bestiary = page.getByRole("article").filter({
     has: page.getByRole("heading", { name: "Ceifador da Colheita" }),
   });
@@ -189,7 +189,7 @@ test("confirma o reset da campanha preservando o conteúdo", async ({
     .getByRole("textbox", { name: "Anotação", exact: true })
     .fill("Plano antes da mesa");
   await page.getByRole("button", { name: "Salvar anotação" }).click();
-  await page.getByRole("link", { name: "Campanhas", exact: true }).click();
+  await page.goto("/#/campanhas");
   const reset = page.getByRole("button", {
     name: "Resetar campanha A Última Colheita",
   });
@@ -203,7 +203,7 @@ test("confirma o reset da campanha preservando o conteúdo", async ({
     .getByRole("dialog")
     .getByRole("button", { name: "Confirmar reset", exact: true })
     .click();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).click();
+  await page.goto("/#/painel");
   await expect(page.getByText("Hospitalidade", { exact: true })).toBeVisible();
   await expect(page.getByText("Dia 1", { exact: false })).not.toHaveCount(0);
   await expect(

@@ -8,7 +8,7 @@
 }
 .map-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(270px, 0.8fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-items: start;
 }
@@ -119,6 +119,17 @@
 .map-expanded .canvas-toolbar,
 .map-expanded .canvas-status {
   flex: none;
+}
+.map-fog-bar {
+  justify-content: flex-start;
+}
+.map-fog-bar .button {
+  min-height: 37px;
+}
+.canvas-status button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding-block: 6px;
 }
 .map-placement button[aria-pressed="true"] {
   background: #422933;

@@ -5,7 +5,9 @@ import { effectiveCreature } from "../../domain/sheets";
 import { advanceClock } from "../../domain/campaign";
 import { harvest } from "../../seeds/harvest";
 import { harvestBeats } from "../../seeds/harvestTable";
+import { harvestEncounters, harvestScript } from "../../seeds/harvestScript";
 import { safe, useCampaign, useWorkspace } from "../../stores/workspace";
+import { publish } from "../presentation/channel";
 import { Dashboard } from "./Dashboard";
 
 export function MasterTable() {
@@ -74,61 +76,93 @@ export function MasterTable() {
             Avançar dia
           </Button>
         </header>
-        {harvestBeats.map((beat, index) => (
-          <details key={beat.title} open={index + 1 === campaign.day}>
-            <summary>
-              <span className="eyebrow">Dia {index + 1}</span>
-              <strong>{beat.title}</strong>
-            </summary>
-            <div className="master-detail">
-              <p className="muted">{beat.place}</p>
-              <p>{beat.lead}</p>
-              <p>{beat.next}</p>
-              {beat.clues.length > 0 && (
-                <ul className="master-clues">
-                  {beat.clues.map((id) => {
-                    const clue = campaign.evidence.find(
-                      (item) => item.id === id,
-                    );
-                    if (!clue) return null;
-                    const location = campaign.locations.find(
-                      (item) => item.id === clue.locationId,
-                    );
-                    return (
-                      <li key={id}>
-                        <Link to={"/evidencias?evidence=" + id}>
-                          {clue.title}
-                        </Link>
-                        <span className="muted">
-                          {clue.revealed
-                            ? "Revelada"
-                            : clue.discovered
-                              ? "Encontrada"
-                              : "A descobrir"}
-                        </span>
-                        {(clue.discovery || location) && (
-                          <p>{clue.discovery || location?.name}</p>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-              {index === 3 && nightMap && (
-                <Button asChild>
-                  <Link to={"/mapas?map=" + nightMap.id}>
-                    Abrir mapa noturno
-                  </Link>
+        {harvestBeats.map((beat, index) => {
+          const script = harvestScript[index];
+          const day = index + 1;
+          return (
+            <details key={beat.title} open={index + 1 === campaign.day}>
+              <summary>
+                <span className="eyebrow">Dia {index + 1}</span>
+                <strong>{beat.title}</strong>
+              </summary>
+              <div className="master-detail">
+                <p className="muted">{beat.place}</p>
+                <h3>Para narrar</h3>
+                <blockquote>{script.narration}</blockquote>
+                <Button
+                  onClick={() =>
+                    publish({
+                      kind: "narration",
+                      title: beat.title,
+                      body: script.narration,
+                    })
+                  }
+                >
+                  Exibir narração
                 </Button>
-              )}
-              {index === 6 && (
-                <Button asChild>
-                  <Link to="/combate?novo=1">Abrir combate</Link>
-                </Button>
-              )}
-            </div>
-          </details>
-        ))}
+                <h3>Cenas</h3>
+                <ol>
+                  {script.scenes.map((scene) => (
+                    <li key={scene}>{scene}</li>
+                  ))}
+                </ol>
+                {beat.clues.length > 0 && (
+                  <>
+                    <h3>Pistas disponíveis</h3>
+                    <ul className="master-clues">
+                      {beat.clues.map((id) => {
+                        const clue = campaign.evidence.find(
+                          (item) => item.id === id,
+                        );
+                        if (!clue) return null;
+                        const location = campaign.locations.find(
+                          (item) => item.id === clue.locationId,
+                        );
+                        return (
+                          <li key={id}>
+                            <Link to={"/evidencias?evidence=" + id}>
+                              {clue.title}
+                            </Link>
+                            <span className="muted">
+                              {clue.revealed
+                                ? "Revelada"
+                                : clue.discovered
+                                  ? "Encontrada"
+                                  : "A descobrir"}
+                            </span>
+                            {(clue.discovery || location) && (
+                              <p>{clue.discovery || location?.name}</p>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </>
+                )}
+                <h3>Entradas dos NPCs</h3>
+                <p>{script.npcs}</p>
+                <h3>Confronto</h3>
+                <p>{script.encounter}</p>
+                <h3>Se o grupo mudar de rumo</h3>
+                <p>{beat.next}</p>
+                {(day === 4 || day === 7) && nightMap && (
+                  <Button asChild>
+                    <Link to={"/mapas?map=" + nightMap.id}>
+                      Abrir mapa noturno
+                    </Link>
+                  </Button>
+                )}
+                {harvestEncounters[String(day)] && (
+                  <Button asChild>
+                    <Link to={"/combate?novo=1&dia=" + day}>
+                      Preparar confronto do dia
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </details>
+          );
+        })}
       </section>
       <section
         className="panel panel-section master-fights"
@@ -194,6 +228,14 @@ export function MasterTable() {
               <p>
                 <strong>Enigma de Medo</strong> {boss.enigma}
               </p>
+              {boss.special && <p>{boss.special}</p>}
+              {boss.phases && (
+                <ul className="master-clues">
+                  {boss.phases.split("\n").map((phase) => (
+                    <li key={phase}>{phase}</li>
+                  ))}
+                </ul>
+              )}
               <Link to="/bestiario">Abrir bestiário</Link>
             </div>
           </details>
@@ -211,7 +253,34 @@ export function MasterTable() {
                 </summary>
                 <div className="master-detail">
                   <p>Iniciativa {npc.combat.initiative || "—"}</p>
+                  {npc.combat.movement !== null && (
+                    <p>Deslocamento {npc.combat.movement} m</p>
+                  )}
+                  <p>
+                    {Object.entries(npc.combat.attributes)
+                      .filter(([, value]) => value !== null)
+                      .map(([key, value]) => key.toUpperCase() + " " + value)
+                      .join(" · ")}
+                  </p>
                   <p>{npc.combat.actions}</p>
+                  <ul className="master-clues">
+                    {npc.combat.attacks.map((action) => (
+                      <li key={action.name}>
+                        <strong>{action.name}</strong>
+                        <p>
+                          {[
+                            action.attack && "Ataque " + action.attack,
+                            action.damage && "Dano " + action.damage,
+                            action.test &&
+                              action.test + " DT " + action.difficulty,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                        <p>{action.description}</p>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </details>
             ),

@@ -7,7 +7,13 @@ import {
   type Campaign,
 } from "../domain/campaign";
 import { harvest } from "../seeds/harvest";
-import { harvestCombatNpcs } from "../seeds/harvestTable";
+import { npcCombat } from "../domain/sheets";
+import { previousHarvestCombatNpcs } from "../seeds/harvestTable";
+import {
+  ceifadorTactics,
+  devoto,
+  harvestCombatNpcs,
+} from "../seeds/harvestCombat";
 import assetUrl from "../seeds/harvestIllustrations.json?url";
 import {
   installHarvestIllustrations,
@@ -66,6 +72,16 @@ export class OrdoDatabase extends Dexie {
         const table = transaction.table<Campaign, string>("campaigns");
         await table.bulkPut((await table.toArray()).map(upgradeLegacyCampaign));
       });
+    this.version(6).upgrade((transaction) =>
+      transaction
+        .table<Campaign, string>("campaigns")
+        .toCollection()
+        .modify((campaign) => {
+          for (const npc of campaign.npcs) {
+            if (npc.combat) npc.combat = npcCombat.parse(npc.combat);
+          }
+        }),
+    );
   }
 }
 
@@ -97,17 +113,49 @@ export class IndexedCampaignRepository implements CampaignRepository {
           }
           await this.db.metadata.add({ key: "harvest-v1" });
         }
-        const key = "harvest-combat-npcs-v1";
+        const key = "harvest-combat-npcs-v2";
         if (await this.db.metadata.get(key)) return;
         const current = await this.db.campaigns.get(harvest.id);
-        if (
-          current?.npcs.some((npc) => !npc.combat && harvestCombatNpcs[npc.id])
-        ) {
-          const npcs = current.npcs.map((npc) => ({
-            ...npc,
-            combat: npc.combat ?? harvestCombatNpcs[npc.id] ?? null,
-          }));
-          await this.db.campaigns.update(current.id, { npcs });
+        if (current) {
+          const hadOldProfiles = await this.db.metadata.get(
+            "harvest-combat-npcs-v1",
+          );
+          const npcs = current.npcs.map((npc) => {
+            const previous = previousHarvestCombatNpcs[npc.id];
+            const next = harvestCombatNpcs[npc.id];
+            if (!previous || !next) return npc;
+            if (!npc.combat)
+              return hadOldProfiles ? npc : { ...npc, combat: next };
+            const legacy =
+              !npc.combat.attacks?.length &&
+              npc.combat.actions === previous.actions &&
+              npc.combat.initiative === previous.initiative &&
+              npc.combat.hp === previous.hp &&
+              npc.combat.defense === previous.defense;
+            return legacy ? { ...npc, combat: next } : npc;
+          });
+          if (!npcs.some((npc) => npc.id === devoto.id)) npcs.push(devoto);
+          const creatures = current.creatures.map((creature) =>
+            creature.id === "ceifador"
+              ? {
+                  ...creature,
+                  special: creature.special || ceifadorTactics.special,
+                  phases: creature.phases || ceifadorTactics.phases,
+                  actions: creature.actions.map((action) =>
+                    action.name === "Raízes da Colheita" &&
+                    action.description ===
+                      "Alcance curto. Falha aplica agarrado. Defina duração e forma de escapar para a mesa."
+                      ? {
+                          ...action,
+                          description:
+                            "Alcance curto, um alvo. Na falha fica agarrado. O alvo pode gastar uma ação e tentar Atletismo DT 20 para se soltar.",
+                        }
+                      : action,
+                  ),
+                }
+              : creature,
+          );
+          await this.db.campaigns.update(current.id, { npcs, creatures });
         }
         await this.db.metadata.add({ key });
       },

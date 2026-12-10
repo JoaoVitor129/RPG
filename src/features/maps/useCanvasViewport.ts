@@ -4,7 +4,11 @@ import type { KonvaEventObject } from "konva/lib/Node";
 
 export type ViewPoint = { x: number; y: number };
 const initialCamera = { zoom: 1, x: 0, y: 0 };
-export function useCanvasViewport(world: { width: number; height: number }) {
+export function useCanvasViewport(world: {
+  width: number;
+  height: number;
+  left?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const stage = useRef<Konva.Stage>(null);
   const [size, setSize] = useState({ width: 640, height: 440 });
@@ -24,10 +28,14 @@ export function useCanvasViewport(world: { width: number; height: number }) {
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  const fit = Math.min(size.width / world.width, size.height / world.height);
+  const left = world.left ?? 0;
+  const fit = Math.min(
+    size.width / (world.width - left),
+    size.height / world.height,
+  );
   const scale = fit * camera.zoom;
   const center = {
-    x: (size.width - world.width * scale) / 2,
+    x: (size.width - (world.width + left) * scale) / 2,
     y: (size.height - world.height * scale) / 2,
   };
   const offset = { x: center.x + camera.x, y: center.y + camera.y };
@@ -39,14 +47,14 @@ export function useCanvasViewport(world: { width: number; height: number }) {
       const zoom = Math.max(0.45, Math.min(6, current.zoom * factor));
       const before = fit * current.zoom,
         after = fit * zoom;
-      const oldX = (size.width - world.width * before) / 2 + current.x;
+      const oldX = (size.width - (world.width + left) * before) / 2 + current.x;
       const oldY = (size.height - world.height * before) / 2 + current.y;
       return {
         zoom,
         x:
           anchor.x -
           ((anchor.x - oldX) * after) / before -
-          (size.width - world.width * after) / 2,
+          (size.width - (world.width + left) * after) / 2,
         y:
           anchor.y -
           ((anchor.y - oldY) * after) / before -

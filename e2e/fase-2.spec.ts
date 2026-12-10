@@ -42,7 +42,7 @@ test("edita a ficha, aplica dano e salva um teste de perícia secreto por sessã
   await dialog.getByRole("button", { name: "Rolar", exact: true }).click();
   await expect(dialog.getByText(/DT 10 · (Sucesso|Falha)/)).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("link", { name: "Dados", exact: true }).click();
+  await page.goto("/#/dados");
   await page
     .getByLabel("Filtrar visibilidade das rolagens")
     .selectOption("secret");
@@ -76,7 +76,7 @@ test("vincula e filtra NPCs e transfere itens para um agente", async ({
   await expect(page.getByRole("heading", { name: "Dona Marta" })).toHaveCount(
     0,
   );
-  await page.getByRole("link", { name: "Inventário", exact: true }).click();
+  await page.goto("/#/inventario");
   await page.getByRole("button", { name: "Novo item" }).click();
   await dialog.getByLabel("Nome", { exact: true }).fill("Lanterna");
   await dialog
@@ -88,7 +88,7 @@ test("vincula e filtra NPCs e transfere itens para um agente", async ({
     .getByRole("button", { name: "Diminuir quantidade de Lanterna" })
     .click();
   await expect(page.getByText("Quantidade: 1", { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "Agentes", exact: true }).click();
+  await page.goto("/#/agentes");
   const agent = page.getByRole("article").filter({
     has: page.getByRole("heading", { name: "Agente 1", exact: true }),
   });

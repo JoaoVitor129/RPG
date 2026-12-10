@@ -2,7 +2,7 @@
 
 - **Aplicação** — React e HashRouter. Rotas estáticas funcionam em subcaminhos do GitHub Pages com base relativa do Vite.
 - **Domínio** — Campanhas são agregados com IDs locais para registros internos. Os vínculos entre conteúdo são resolvidos sempre na campanha ativa. Contexto da mesa, sessão e dados de exemplo vivem no agregado.
-- **Banco** — Dexie e IndexedDB persistem agregados. A versão 5 migra os marcadores da planta legada para mapas editáveis e organiza evidências e revelações num quadro inicial. As transações de campanha mantêm consistentes recursos e históricos. O marcador do seed garante que excluir a campanha inicial não a recrie.
+- **Banco** — Dexie e IndexedDB persistem agregados. A versão 5 migra os mapas e o quadro legado. A versão 6 acrescenta atributos, deslocamento e ataques às fichas de combate dos NPCs. As transações de campanha mantêm consistentes recursos e históricos. O marcador do seed guarda a decisão de excluir a campanha inicial.
 - **Estado** — Zustand coordena a campanha ativa, as mutações e o feedback da UI. O banco é a fonte de verdade. Apenas preferências de interface usam localStorage.
 - **Transferência** — A aplicação exporta JSON v5 e aceita v1 a v4. Importações e duplicações recebem um novo ID de campanha. Imagens, anexos e trilhas viajam com o arquivo.
 - **Backup integral** — O envelope `ordo-backup` v1 reúne os arquivos de campanha e o ID ativo. A leitura valida o conjunto antes da restauração. Uma transação no IndexedDB adiciona as campanhas ausentes e as cópias dos conflitos, preservando a campanha selecionada no destino.

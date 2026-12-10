@@ -79,9 +79,13 @@ test("persiste arraste de token, mede e projeta regiões sem revelar marcadores 
   }
   await expect(page.locator(".canvas-status strong")).toHaveText(/m$/);
   await page.getByRole("button", { name: "Cobrir mapa", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Revelar região", exact: true })
-    .click();
+  await expect(page.getByText("Mapa coberto.", { exact: true })).toBeVisible();
+  const reveal = page.getByRole("button", {
+    name: "Revelar região",
+    exact: true,
+  });
+  await reveal.click();
+  await expect(reveal).toHaveAttribute("aria-pressed", "true");
   for (const [x, y] of [
     [56, 49],
     [69, 63],

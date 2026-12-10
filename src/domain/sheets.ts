@@ -83,11 +83,23 @@ export const agentSchema = z
   );
 export type Agent = z.infer<typeof agentSchema>;
 
-const npcCombat = z.object({
+const creatureAction = z.object({
+  name,
+  description: text,
+  attack: savedText,
+  damage: savedText,
+  test: savedText,
+  difficulty: optionalCount,
+  disabledWhenSolved: z.boolean().default(false),
+});
+export const npcCombat = z.object({
   hp: optionalCount,
   defense: optionalCount,
   initiative: savedText,
   actions: savedText,
+  attributes: attributeScores.prefault({}),
+  movement: z.number().nonnegative().nullable().default(null),
+  attacks: z.array(creatureAction).default([]),
 });
 export const npcSchema = z.object({
   id,
@@ -119,15 +131,6 @@ export const npcSchema = z.object({
 export type Npc = z.infer<typeof npcSchema>;
 export const npcStatuses = npcSchema.shape.status.unwrap().options;
 
-const creatureAction = z.object({
-  name,
-  description: text,
-  attack: savedText,
-  damage: savedText,
-  test: savedText,
-  difficulty: optionalCount,
-  disabledWhenSolved: z.boolean().default(false),
-});
 const passive = z.object({
   name,
   description: text,

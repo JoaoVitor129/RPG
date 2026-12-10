@@ -16,7 +16,8 @@ Abra a URL Local informada pelo Vite. A aplicação usa IndexedDB no perfil do n
 ## Usar em mesa
 
 - No celular, use a barra inferior para abrir Mesa, Pistas, Combate e Mapas. Toque em **Mais** para acessar os demais módulos e as configurações.
-- A tela inicial de **A Última Colheita** reúne os sete acontecimentos, com instruções para o mestre, locais das pistas e fichas de combate. Use **Controles da mesa** para acessar o painel de medidores e horário.
+- A tela inicial de **A Última Colheita** reúne sete dias de roteiro. Cada dia traz uma abertura para ler ou projetar, cenas, pistas e entradas dos NPCs. Use **Controles da mesa** para acessar o painel de medidores e horário.
+- Em dias com encontro previsto, use **Preparar confronto do dia** para selecionar as fichas sugeridas. Os agentes ficam fora por padrão para que os jogadores cuidem dos próprios turnos e recursos.
 - Selecione a campanha e a sessão pela barra superior ou pela página de sessões.
 - Altere suspeita e manifestação no dashboard. Avance o período ou o dia dentro do ciclo.
 - Use `Ctrl+K` para buscar registros, `Ctrl+Shift+D` para abrir os dados, `Ctrl+Shift+E` para abrir os eventos de terror e `Ctrl+Shift+M` para abrir o mapa.
@@ -49,6 +50,7 @@ O Ceifador recupera 15 PV no início do turno enquanto o Enigma estiver ativo. O
 - Em **Mapas**, abra a planta esquemática de Santa Aurora ou adicione um mapa regional, urbano, de estabelecimento ou de combate. Envie uma imagem PNG, JPEG ou WebP ou use a base esquemática. Configure o grid e a distância de cada célula em **Editar mapa**.
 - Crie ou arraste marcadores e tokens no modo **Selecionar**. Use **Mover mapa** para navegar, os botões de zoom para aproximar e **Tela cheia** para ampliar a área útil. A ferramenta **Medir** usa dois pontos e a escala do grid.
 - Use **Ocultar região** ou **Revelar região** e marque dois cantos do retângulo. Os comandos de neblina permitem cobrir o mapa, limpar a cobertura ou desfazer a região mais recente. **Exibir mapa** envia a versão dos jogadores para a janela de apresentação.
+- Os mapas ilustrados de Santa Aurora abrem e são projetados com a coluna de legendas recortada. Use **Ver arte original** para inspecionar a margem no painel do mestre. Os comandos de neblina ficam junto ao mapa, inclusive em tela cheia.
 - Em **Investigação**, organize os nós arrastando-os e estabeleça relações com **Conectar nós**. A **Visão pública** mostra os nós revelados e as conexões públicas entre eles. Uma evidência vinculada também precisa estar revelada em **Evidências**. A opção **Exibir quadro** sincroniza essa visão com a apresentação.
 - Em **Evidências**, **Ver no mapa** abre o local vinculado. **Adicionar ao quadro** cria um nó inicialmente privado e **Ver no quadro** abre um vínculo existente.
 

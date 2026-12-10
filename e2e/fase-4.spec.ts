@@ -74,9 +74,7 @@ test("cria medidor com estágios e sorteia tabela ponderada com condição e sel
     has: page.getByRole("heading", { name: "Tensão", exact: true }),
   });
   await expect(meter.getByText("Alerta", { exact: true })).toBeVisible();
-  await page
-    .getByRole("link", { name: "Eventos de terror", exact: true })
-    .click();
+  await page.goto("/#/eventos");
   await page.getByRole("button", { name: "Nova tabela", exact: true }).click();
   await dialog.getByLabel("Nome da tabela").fill("Ruídos");
   await dialog.getByLabel("Método de sorteio").selectOption("weight");
@@ -102,14 +100,12 @@ test("cria medidor com estágios e sorteia tabela ponderada com condição e sel
   await expect(
     result.getByText("Seleção manual", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Medidores", exact: true }).click();
+  await page.goto("/#/medidores");
   await page.getByRole("button", { name: "Aumentar Tensão" }).click();
   await page
     .getByLabel("Sessão ativa", { exact: true })
     .selectOption("sessao-2");
-  await page
-    .getByRole("link", { name: "Eventos de terror", exact: true })
-    .click();
+  await page.goto("/#/eventos");
   await page.getByRole("button", { name: "Ruídos", exact: true }).click();
   await page.getByRole("button", { name: "Sortear evento" }).click();
   await expect(

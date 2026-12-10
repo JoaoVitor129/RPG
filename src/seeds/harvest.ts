@@ -1,7 +1,7 @@
 import { campaignSchema } from "../domain/campaign";
 import { harvestBestiary } from "./harvestBestiary";
 import { harvestEvidenceContext } from "./harvestEvidence";
-import { harvestCombatNpcs } from "./harvestTable";
+import { ceifadorTactics, devoto, harvestCombatNpcs } from "./harvestCombat";
 
 const stages = (items: [string, string][]) =>
   items.map(([name, consequence]) => ({ name, consequence }));
@@ -117,7 +117,12 @@ export const harvest = campaignSchema.parse({
       secret:
         "Dificulta a saída de viajantes marcados e guarda pertences de desaparecidos.",
     },
-  ].map((npc) => ({ ...npc, combat: harvestCombatNpcs[npc.id] ?? null })),
+  ]
+    .map((npc) => ({
+      ...npc,
+      combat: harvestCombatNpcs[npc.id] ?? null,
+    }))
+    .concat(devoto),
   evidence: [
     [
       "cartazes",
@@ -268,6 +273,7 @@ export const harvest = campaignSchema.parse({
   creatures: [
     {
       ...harvestBestiary.ceifador,
+      ...ceifadorTactics,
       id: "ceifador",
       name: "Ceifador da Colheita",
       vd: 80,

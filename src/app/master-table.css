@@ -45,6 +45,23 @@
 .master-detail p {
   margin: 0;
 }
+.master-detail h3 {
+  margin: 6px 0 0;
+  font-size: 1rem;
+}
+.master-detail blockquote {
+  border-left: 3px solid #bd7477;
+  background: #2a202b;
+  padding: 12px;
+  margin: 0;
+}
+.master-detail ol {
+  margin: 0;
+  padding-left: 1.35rem;
+}
+.master-detail ol li + li {
+  margin-top: 7px;
+}
 .master-detail a,
 .master-table .page-heading a {
   text-decoration: underline;

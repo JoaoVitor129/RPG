@@ -6,6 +6,21 @@ import {
 
 export type MapArt = Pick<BattleMap, "width" | "height" | "image" | "style">;
 
+export function illustratedMapLeft(
+  map: Pick<BattleMap, "id" | "width" | "image">,
+) {
+  const builtIn =
+    (map.id === "santa-aurora-dia" &&
+      map.image?.length === 1260903 &&
+      map.image.endsWith("OCSSdkAA")) ||
+    (map.id === "santa-aurora-noite" &&
+      map.image?.length === 984587 &&
+      map.image.endsWith("KR8AAA="));
+  // The legend is printed into the original 1536 px artwork. Clip the view
+  // instead of rewriting coordinates for existing fog, markers and tokens.
+  return builtIn ? Math.round((420 / 1536) * map.width) : 0;
+}
+
 export function canvasFor(size: { width: number; height: number }) {
   const canvas = document.createElement("canvas");
   canvas.width = size.width;
@@ -281,7 +296,14 @@ export async function publicMapImage(map: BattleMap, locations: Location[]) {
     ctx = canvas.getContext("2d")!;
   drawGrid(ctx, map);
   ctx.drawImage(fogMask(map), 0, 0);
-  const { markers, tokens } = publicMapMarks(map, locations);
+  const { markers: visibleMarkers, tokens: visibleTokens } = publicMapMarks(
+    map,
+    locations,
+  );
+  const left = illustratedMapLeft(map);
+  const inFrame = (point: { x: number }) => (point.x * map.width) / 100 >= left;
+  const markers = visibleMarkers.filter(inFrame);
+  const tokens = visibleTokens.filter(inFrame);
   for (const [kind, items] of [
     ["marker", markers],
     ["token", tokens],
@@ -310,5 +332,9 @@ export async function publicMapImage(map: BattleMap, locations: Location[]) {
       ctx.restore();
     }
   }
-  return { image: canvas.toDataURL("image/webp", 0.86), markers, tokens };
+  const frame = left
+    ? canvasFor({ width: map.width - left, height: map.height })
+    : canvas;
+  if (left) frame.getContext("2d")!.drawImage(canvas, -left, 0);
+  return { image: frame.toDataURL("image/webp", 0.86), markers, tokens };
 }
