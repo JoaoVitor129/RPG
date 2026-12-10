@@ -143,7 +143,10 @@ function Master() {
             path="/evidencias"
             element={<Navigate to="/pistas" replace />}
           />
-          <Route path="/fotos" element={<Photos open={setActiveClue} />} />
+          <Route
+            path="/fotos"
+            element={<Photos open={setActiveClue} found={found} />}
+          />
           <Route path="*" element={<Navigate to="/mapa" replace />} />
         </Routes>
       </main>

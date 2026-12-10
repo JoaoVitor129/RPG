@@ -21,6 +21,23 @@ export const photos = [
 export const photoImage = (id: string) =>
   import.meta.env.BASE_URL + "assets/photos/" + id + ".png";
 
+// Percentuais da arte original. Os cômodos são referências de mesa.
+export const photoCluePoints: Record<
+  string,
+  { clue: string; x: number; y: number }[]
+> = {
+  "foto-pousada": [
+    { clue: "P03", x: 80, y: 25 },
+    { clue: "P05", x: 94, y: 16 },
+  ],
+  "foto-mansao": [
+    { clue: "P10", x: 20, y: 24 },
+    { clue: "P12", x: 26, y: 31 },
+  ],
+  "foto-delegacia": [{ clue: "P07", x: 17, y: 13 }],
+  "foto-oficina": [{ clue: "P06", x: 14, y: 64 }],
+};
+
 export const interviews = [
   {
     name: "Sebastião",

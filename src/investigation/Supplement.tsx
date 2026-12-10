@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { Discovery } from "./Clues";
 import { clues, locationById, type Clue } from "./data";
-import { interviews, photoImage, photos } from "./extras";
+import { interviews, photoCluePoints, photoImage, photos } from "./extras";
+import { Surface } from "./Surface";
 
 type Photo = (typeof photos)[number];
 export type OpenPhoto = (photo: Pick<Clue, "id" | "title">) => void;
@@ -36,17 +38,115 @@ export function PhotoCard({ photo, open }: { photo: Photo; open: OpenPhoto }) {
   );
 }
 
-export function Photos({ open }: { open: OpenPhoto }) {
+export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
+  const [params, setParams] = useSearchParams();
+  const master = params.get("visao") === "mestre";
+  const photo =
+    photos.find((item) => item.id === params.get("foto")) ?? photos[0];
+  const points = (photoCluePoints[photo.id] ?? []).flatMap((point) => {
+    const clue = clues.find((item) => item.id === point.clue);
+    return clue ? [{ ...point, clue }] : [];
+  });
+  const localClues = clues.filter((clue) =>
+    clue.locations.includes(photo.location),
+  );
   return (
     <section className="gallery page-width">
       <header className="page-title">
         <h1>Fotos</h1>
+        <div
+          className="period-toggle"
+          role="group"
+          aria-label="Visão das fotos"
+        >
+          <button
+            type="button"
+            aria-pressed={!master}
+            onClick={() => setParams({})}
+          >
+            Jogadores
+          </button>
+          <button
+            type="button"
+            aria-pressed={master}
+            onClick={() => setParams({ visao: "mestre", foto: photo.id })}
+          >
+            Mestre
+          </button>
+        </div>
       </header>
-      <div className="clue-grid photo-grid">
-        {photos.map((photo) => (
-          <PhotoCard key={photo.id} photo={photo} open={open} />
-        ))}
-      </div>
+      {master ? (
+        <div className="map-layout-simple">
+          <div className="map-sheet">
+            <Surface
+              key={photo.id}
+              src={photoImage(photo.id)}
+              alt={photo.title}
+              className="map-surface"
+            >
+              {points.map(({ clue, x, y }) => (
+                <button
+                  key={clue.id}
+                  type="button"
+                  className="map-marker photo-marker"
+                  aria-label={"Abrir " + clue.id + " — " + clue.title}
+                  data-found={found.includes(clue.id)}
+                  style={{ left: x + "%", top: y + "%" }}
+                  onClick={() => open(clue)}
+                >
+                  <span aria-hidden="true">{clue.id}</span>
+                  <span className="map-tip" aria-hidden="true">
+                    {clue.title}
+                  </span>
+                </button>
+              ))}
+            </Surface>
+          </div>
+          <aside className="location-panel" aria-label="Pistas da foto">
+            <label className="photo-select">
+              Imagem
+              <select
+                aria-label="Imagem do mestre"
+                value={photo.id}
+                onChange={(event) =>
+                  setParams({ visao: "mestre", foto: event.target.value })
+                }
+              >
+                {photos.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {points.length > 0 && (
+              <p className="subtle">
+                Toque nos pontos da imagem para abrir a pista. As posições são
+                referências para a mesa.
+              </p>
+            )}
+            {!points.length && (
+              <p className="subtle">
+                Esta imagem não tem ponto de descoberta marcado.
+              </p>
+            )}
+            {localClues.map((clue) => (
+              <div className="photo-clue" key={clue.id}>
+                <button type="button" onClick={() => open(clue)}>
+                  {clue.id} · {clue.title}
+                </button>
+                <p className="subtle">{clue.where}</p>
+              </div>
+            ))}
+          </aside>
+        </div>
+      ) : (
+        <div className="clue-grid photo-grid">
+          {photos.map((photo) => (
+            <PhotoCard key={photo.id} photo={photo} open={open} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

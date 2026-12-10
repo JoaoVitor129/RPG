@@ -1,5 +1,32 @@
 import { expect, test } from "@playwright/test";
 
+test("abre uma pista pelo ponto da foto do mestre e retorna à mesma planta", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/mapa");
+  await page
+    .getByRole("button", { name: "Oficina do Elias", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Abrir foto na visão do mestre" })
+    .click();
+  await expect(page.getByLabel("Imagem do mestre")).toHaveValue("foto-oficina");
+  await page
+    .getByRole("button", { name: "Abrir P06 — Registros da oficina" })
+    .click();
+  await expect(
+    page.getByRole("dialog", { name: "Visualizador P06" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Imagem do mestre")).toHaveValue("foto-oficina");
+  await page.getByLabel("Imagem do mestre").selectOption("foto-mansao");
+  await expect(page.locator(".photo-marker")).toHaveCount(2);
+  await page.getByRole("button", { name: "Jogadores", exact: true }).click();
+  await expect(page.locator(".photo-marker")).toHaveCount(0);
+  await expect(page.getByRole("article")).toHaveCount(6);
+});
+
 test("consulta a conversa de Sebastião e abre a pista indicada", async ({
   page,
 }) => {

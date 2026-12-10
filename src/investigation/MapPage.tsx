@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { MapPin, MonitorUp, Moon, Sun, X } from "lucide-react";
 import { ClueCard, type Discovery } from "./Clues";
 import { Interviews, PhotoCard, type OpenPhoto } from "./Supplement";
@@ -176,7 +177,12 @@ export function MapPage({
             {photos
               .filter((photo) => photo.location === place.id)
               .map((photo) => (
-                <PhotoCard key={photo.id} photo={photo} open={openPhoto} />
+                <div key={photo.id} className="photo-clue">
+                  <PhotoCard photo={photo} open={openPhoto} />
+                  <Link to={"/fotos?visao=mestre&foto=" + photo.id}>
+                    Abrir foto na visão do mestre
+                  </Link>
+                </div>
               ))}
           </aside>
         ) : (

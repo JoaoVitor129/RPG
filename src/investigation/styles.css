@@ -1,5 +1,37 @@
 @import "tailwindcss";
 
+.photo-marker {
+  z-index: 1;
+}
+.photo-marker.map-marker > span:first-child {
+  width: 31px;
+  height: 25px;
+  border-radius: 6px;
+  font-size: 0.64rem;
+}
+.photo-marker[data-found="true"] > span:first-child {
+  background: #315342;
+}
+.photo-select,
+.photo-clue {
+  display: grid;
+  gap: 5px;
+}
+.photo-select select {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 42px;
+  padding: 6px;
+  min-width: 0;
+}
+.photo-clue > :is(a, button) {
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding-block: 5px;
+}
+
 .interview-catalog {
   border: 1px solid var(--line);
   border-radius: 9px;
