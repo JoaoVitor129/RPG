@@ -20,7 +20,7 @@ npm run preview
 
 ## Usar em mesa
 
-- Em **Mapa**, alterne entre dia e noite, aproxime e arraste a ilustração original. Selecione um dos onze locais numerados. **Outros locais** reúne os registros sem marcador.
+- Em **Mapa**, alterne entre dia e noite, aproxime e arraste a ilustração original. Selecione um dos 14 locais numerados.
 - Em **Pistas**, busque pelo nome ou código P01 a P14. O filtro de descoberta usa o mesmo progresso do mapa. **Redefinir descobertas** pede confirmação.
 - Consulte as conversas com NPCs pelo local no **Mapa** ou pela seção **Consultar NPCs e testes** em **Pistas**. Cada conversa traz abordagem, teste, DT sugerida, sucesso, falha e atalhos às pistas relacionadas.
 - Em **Fotos**, abra e apresente as cinco plantas e a imagem do espantalho. Cada imagem também está disponível no painel do local correspondente.
@@ -39,7 +39,7 @@ npm run preview
 | PDF do mestre                | Referência esperada em `referencias/`                               | Pendente                                    |
 | PDF dos jogadores            | Referência esperada em `referencias/`                               | Pendente                                    |
 
-O vínculo de cada pista com os locais está em `src/investigation/data.ts`, com base no cadastro anterior. Os dez primeiros marcadores seguem os números das duas imagens originais. O ponto 11 usa a posição aproximada da casa abandonada no cadastro anterior. Entrada da cidade, cemitério e árvore ancestral ficam sem coordenada. As informações oficiais da campanha devem ser conferidas com os PDFs.
+O vínculo de cada pista com os locais está em `src/investigation/data.ts`, com base no cadastro anterior. Os dez primeiros marcadores seguem os números das duas imagens originais. Os pontos 11 a 14 são referências aproximadas para a casa abandonada, entrada da cidade, cemitério e árvore ancestral. As informações oficiais da campanha devem ser conferidas com os PDFs.
 
 A janela dos jogadores recebe apenas o identificador do mapa ou da evidência. Como o site é estático, os arquivos publicados podem ser lidos por quem acessar o endereço. Para manter as referências e notas privadas, execute o app localmente e compartilhe somente a janela de apresentação. Mantenha os PDFs fora de `public/` e de commits para repositórios públicos.
 

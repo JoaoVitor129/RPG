@@ -1,5 +1,28 @@
 import { expect, test } from "@playwright/test";
 
+test("seleciona os três pontos adicionais nos mapas diurno e noturno", async ({
+  page,
+}) => {
+  await page.goto("/#/mapa");
+  for (const period of ["Dia", "Noite"]) {
+    await page.getByRole("button", { name: period, exact: true }).click();
+    for (const [number, name] of [
+      ["12", "Entrada da cidade"],
+      ["13", "Cemitério"],
+      ["14", "Árvore ancestral"],
+    ]) {
+      const marker = page.getByRole("button", { name, exact: true });
+      await expect(marker.locator("span").first()).toHaveText(number);
+      await marker.click();
+      await expect(
+        page
+          .getByRole("complementary", { name, exact: true })
+          .getByText("Posição aproximada para a mesa."),
+      ).toBeVisible();
+    }
+  }
+});
+
 test("abre a casa abandonada pelo mapa e mantém a Prefeitura separada", async ({
   page,
 }) => {

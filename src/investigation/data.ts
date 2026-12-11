@@ -3,7 +3,8 @@ export type Point = { x: number; y: number };
 export type Place = {
   id: string;
   name: string;
-  point?: Point;
+  point: Point;
+  reference?: boolean;
 };
 export type Clue = {
   id: string;
@@ -43,10 +44,30 @@ export const places: Place[] = [
     name: "Casa de Sebastião",
     point: { x: 91.4, y: 48.9 },
   },
-  { id: "entrada", name: "Entrada da cidade" },
-  { id: "cemiterio", name: "Cemitério" },
-  { id: "casa", name: "Casa abandonada do fundador", point: { x: 61, y: 30 } },
-  { id: "arvore", name: "Árvore ancestral" },
+  {
+    id: "casa",
+    name: "Casa abandonada do fundador",
+    point: { x: 61, y: 30 },
+    reference: true,
+  },
+  {
+    id: "entrada",
+    name: "Entrada da cidade",
+    point: { x: 31, y: 76 },
+    reference: true,
+  },
+  {
+    id: "cemiterio",
+    name: "Cemitério",
+    point: { x: 32, y: 29 },
+    reference: true,
+  },
+  {
+    id: "arvore",
+    name: "Árvore ancestral",
+    point: { x: 87, y: 23 },
+    reference: true,
+  },
 ];
 export const clues: Clue[] = [
   {

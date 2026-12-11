@@ -96,49 +96,28 @@ export function MapPage({
             alt={mapTitle(period)}
             className="map-surface"
           >
-            {places.map(
-              (item, index) =>
-                item.point && (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="map-marker"
-                    aria-label={item.name}
-                    aria-pressed={selected === item.id}
-                    style={{
-                      left: item.point.x + "%",
-                      top: item.point.y + "%",
-                    }}
-                    onClick={() => select(item.id)}
-                  >
-                    <span aria-hidden="true">
-                      {item.id === "casa" ? "11" : index + 1}
-                    </span>
-                    <span className="map-tip" aria-hidden="true">
-                      {item.name}
-                    </span>
-                  </button>
-                ),
-            )}
+            {places.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                className="map-marker"
+                aria-label={item.name}
+                aria-pressed={selected === item.id}
+                style={{
+                  left: item.point.x + "%",
+                  top: item.point.y + "%",
+                }}
+                onClick={() => select(item.id)}
+              >
+                <span aria-hidden="true">{index + 1}</span>
+                <span className="map-tip" aria-hidden="true">
+                  {item.name}
+                </span>
+              </button>
+            ))}
           </Surface>
           <div className="map-caption">
             <span>Selecione um local no mapa para consultar suas pistas.</span>
-            <details>
-              <summary>Outros locais</summary>
-              <div className="unmarked">
-                {places
-                  .filter((item) => !item.point)
-                  .map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => select(item.id)}
-                    >
-                      {item.name}
-                    </button>
-                  ))}
-              </div>
-            </details>
           </div>
         </div>
         {place ? (
@@ -162,11 +141,8 @@ export function MapPage({
                 <X size={20} />
               </button>
             </header>
-            {!place.point && (
-              <p className="subtle">Local sem indicação na ilustração.</p>
-            )}
-            {place.id === "casa" && (
-              <p className="subtle">Posição aproximada do cadastro anterior.</p>
+            {place.reference && (
+              <p className="subtle">Posição aproximada para a mesa.</p>
             )}
             <Interviews place={place.id} {...discovery} />
             <h3>Pistas no local</h3>
