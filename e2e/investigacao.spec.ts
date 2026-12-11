@@ -1,5 +1,43 @@
 import { expect, test } from "@playwright/test";
 
+test("abre pistas e itens dos três pontos com teste sugerido e guarda o achado", async ({
+  page,
+}) => {
+  await page.goto("/#/mapa");
+  for (const [place, title, testLabel] of [
+    ["Entrada da cidade", "Binóculo de campo", "Percepção (PRE) · DT 10"],
+    ["Cemitério", "Duas lápides sem sobrenome", "Investigação (INT) · DT 10"],
+    ["Árvore ancestral", "Símbolos sob a casca", "Ocultismo (INT) · DT 15"],
+  ]) {
+    await page.getByRole("button", { name: place, exact: true }).click();
+    const panel = page.getByRole("complementary", { name: place, exact: true });
+    await expect(
+      panel
+        .getByRole("list", { name: "Pistas e itens opcionais" })
+        .getByRole("listitem"),
+    ).toHaveCount(4);
+    await panel.getByRole("button", { name: title, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(
+      dialog.getByRole("region", { name: "Teste sugerido" }),
+    ).toContainText(testLabel);
+    await dialog
+      .getByRole("button", { name: "Marcar como encontrado" })
+      .click();
+    await dialog.getByRole("button", { name: "Fechar", exact: true }).click();
+    await expect(
+      panel.getByRole("button", { name: title + " ✓", exact: true }),
+    ).toBeVisible();
+  }
+  await page.reload();
+  await page
+    .getByRole("button", { name: "Entrada da cidade", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Binóculo de campo ✓", exact: true }),
+  ).toBeVisible();
+});
+
 test("seleciona os três pontos adicionais nos mapas diurno e noturno", async ({
   page,
 }) => {

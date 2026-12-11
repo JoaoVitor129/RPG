@@ -28,6 +28,18 @@ const clueTests: Record<string, ClueTest> = {
   A09: investigation(10),
   A14: investigation(10),
   A17: perception(10),
+  M01: perception(10),
+  M02: investigation(15),
+  M03: perception(10),
+  M04: investigation(10),
+  M05: investigation(10),
+  M06: perception(15),
+  M07: investigation(10),
+  M08: perception(15),
+  M09: { skill: "Ocultismo", attribute: "INT", difficulty: 15 },
+  M10: perception(15),
+  M11: perception(10),
+  M12: investigation(15),
 };
 
 export function discoveryTest(id: string): ClueTest | undefined {

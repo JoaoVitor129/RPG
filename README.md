@@ -21,6 +21,7 @@ npm run preview
 ## Usar em mesa
 
 - Em **Mapa**, alterne entre dia e noite, aproxime e arraste a ilustração original. Selecione um dos 14 locais numerados.
+- Na entrada, no cemitério e na árvore ancestral, abra pistas complementares e itens direto pelo painel do mapa. Cada achado traz onde procurar, teste sugerido e dificuldade. O progresso é salvo junto com os achados opcionais das plantas.
 - Em **Pistas**, busque pelo nome ou código P01 a P14. O filtro de descoberta usa o mesmo progresso do mapa. **Redefinir descobertas** pede confirmação.
 - Consulte as conversas com NPCs pelo local no **Mapa** ou pela seção **Consultar NPCs e testes** em **Pistas**. Cada conversa traz abordagem, teste, DT sugerida, sucesso, falha e atalhos às pistas relacionadas.
 - Em **Fotos**, abra e apresente as cinco plantas e a imagem do espantalho. Cada imagem também está disponível no painel do local correspondente.

@@ -7,6 +7,7 @@ import { TestHint } from "./TestHint";
 import { interviews, photoCluePoints, photoImage, photos } from "./extras";
 import { Surface } from "./Surface";
 import { findings, type Finding } from "./findings";
+import { mapFindings, type MapFinding } from "./mapFindings";
 import { usePreference } from "./preferences";
 
 type Photo = (typeof photos)[number];
@@ -42,18 +43,31 @@ export function PhotoCard({ photo, open }: { photo: Photo; open: OpenPhoto }) {
   );
 }
 
-export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
-  const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
+export function useFoundExtras() {
   const [foundExtras, setFoundExtras] = usePreference<string[]>(
     "achados",
     [],
     (value) =>
       Array.isArray(value)
-        ? findings
+        ? [...findings, ...mapFindings]
             .filter((item) => value.includes(item.id))
             .map((item) => item.id)
         : [],
   );
+  return {
+    foundExtras,
+    toggleFinding: (id: string) =>
+      setFoundExtras((current) =>
+        current.includes(id)
+          ? current.filter((item) => item !== id)
+          : [...current, id],
+      ),
+  };
+}
+
+export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
+  const [selectedFinding, setSelectedFinding] = useState<Finding | null>(null);
+  const { foundExtras, toggleFinding } = useFoundExtras();
   const [params, setParams] = useSearchParams();
   const master = params.get("visao") === "mestre";
   const photo =
@@ -218,32 +232,26 @@ export function Photos({ open, found }: { open: OpenPhoto; found: string[] }) {
           item={selectedFinding}
           found={foundExtras.includes(selectedFinding.id)}
           close={() => setSelectedFinding(null)}
-          toggle={() =>
-            setFoundExtras((current) =>
-              current.includes(selectedFinding.id)
-                ? current.filter((id) => id !== selectedFinding.id)
-                : [...current, selectedFinding.id],
-            )
-          }
+          toggle={() => toggleFinding(selectedFinding.id)}
         />
       )}
     </section>
   );
 }
 
-function FindingDialog({
+export function FindingDialog({
   item,
   found,
   close,
   toggle,
 }: {
-  item: Finding;
+  item: Finding | MapFinding;
   found: boolean;
   close: () => void;
   toggle: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const test = item.kind === "pista" ? discoveryTest(item.id) : undefined;
+  const test = discoveryTest(item.id);
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();

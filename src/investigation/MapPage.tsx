@@ -2,7 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, MonitorUp, Moon, Sun, X } from "lucide-react";
 import { ClueCard, type Discovery } from "./Clues";
-import { Interviews, PhotoCard, type OpenPhoto } from "./Supplement";
+import {
+  FindingDialog,
+  Interviews,
+  PhotoCard,
+  useFoundExtras,
+  type OpenPhoto,
+} from "./Supplement";
+import { mapFindings, type MapFinding } from "./mapFindings";
 import { photos } from "./extras";
 import {
   clues,
@@ -24,8 +31,11 @@ export function MapPage({
     value === "noite" ? value : "dia",
   );
   const [selected, setSelected] = useState<string | null>(null);
+  const [finding, setFinding] = useState<MapFinding | null>(null);
+  const { foundExtras, toggleFinding } = useFoundExtras();
   const [message, setMessage] = useState("");
   const place = locationById(selected);
+  const localFindings = mapFindings.filter((item) => item.place === selected);
 
   function select(id: string) {
     setSelected(id);
@@ -152,8 +162,23 @@ export function MapPage({
                 .map((clue) => (
                   <ClueCard key={clue.id} clue={clue} {...discovery} compact />
                 ))
-            ) : (
+            ) : localFindings.length === 0 ? (
               <p className="subtle">Sem pistas cadastradas neste local.</p>
+            ) : null}
+            {localFindings.length > 0 && (
+              <ul className="interviews" aria-label="Pistas e itens opcionais">
+                {localFindings.map((item) => (
+                  <li className="photo-clue" key={item.id}>
+                    <button type="button" onClick={() => setFinding(item)}>
+                      {item.title}
+                      {foundExtras.includes(item.id) && " ✓"}
+                    </button>
+                    <span className="subtle">
+                      {item.kind === "pista" ? "Pista" : "Item"} · {item.where}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             )}
             {photos
               .filter((photo) => photo.location === place.id)
@@ -179,6 +204,14 @@ export function MapPage({
           </aside>
         )}
       </div>
+      {finding && (
+        <FindingDialog
+          item={finding}
+          found={foundExtras.includes(finding.id)}
+          close={() => setFinding(null)}
+          toggle={() => toggleFinding(finding.id)}
+        />
+      )}
     </section>
   );
 }
